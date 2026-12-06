@@ -83,7 +83,12 @@ pub async fn sync_from_github(state: &SponsorsState, path: &Path) {
 
     let updated = {
         let mut store = state.write().await;
-        reconcile(&mut store, &list.current, &list.past, stats.map(|s| s.current_monthly_income));
+        reconcile(
+            &mut store,
+            &list.current,
+            &list.past,
+            stats.map(|s| s.current_monthly_income),
+        );
         store.clone()
     };
     persist(path, &updated);
@@ -123,7 +128,10 @@ fn reconcile(
     // Anyone who dropped out of the current list becomes a past sponsor.
     for old in &store.current {
         let still_current = current.iter().any(|l| l.eq_ignore_ascii_case(&old.login));
-        let already_past = store.past.iter().any(|r| r.login.eq_ignore_ascii_case(&old.login));
+        let already_past = store
+            .past
+            .iter()
+            .any(|r| r.login.eq_ignore_ascii_case(&old.login));
         if !still_current && !already_past {
             store.past.push(old.clone());
         }
@@ -132,7 +140,11 @@ fn reconcile(
     // The past section on GitHub is paginated, so only add — never drop
     // history just because it's beyond the first page.
     for login in past {
-        if !store.past.iter().any(|r| r.login.eq_ignore_ascii_case(login)) {
+        if !store
+            .past
+            .iter()
+            .any(|r| r.login.eq_ignore_ascii_case(login))
+        {
             store.past.push(SponsorRecord {
                 login: login.clone(),
                 monthly_price_in_cents: 0,
@@ -312,7 +324,10 @@ mod sync_tests {
     use super::*;
 
     fn rec(login: &str, cents: i64) -> SponsorRecord {
-        SponsorRecord { login: login.into(), monthly_price_in_cents: cents }
+        SponsorRecord {
+            login: login.into(),
+            monthly_price_in_cents: cents,
+        }
     }
     fn s(v: &[&str]) -> Vec<String> {
         v.iter().map(|x| x.to_string()).collect()
@@ -326,7 +341,11 @@ mod sync_tests {
         };
         reconcile(&mut store, &s(&["b", "new"]), &s(&["x"]), Some(40));
 
-        let cur: Vec<_> = store.current.iter().map(|r| (r.login.as_str(), r.monthly_price_in_cents)).collect();
+        let cur: Vec<_> = store
+            .current
+            .iter()
+            .map(|r| (r.login.as_str(), r.monthly_price_in_cents))
+            .collect();
         assert_eq!(cur, vec![("b", 2000), ("new", 2000)]);
         let past: Vec<_> = store.past.iter().map(|r| r.login.as_str()).collect();
         assert_eq!(past, vec!["old", "a", "x"]);
