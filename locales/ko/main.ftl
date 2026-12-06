@@ -352,6 +352,7 @@ support-goal-aria = GitHub Sponsors 목표 진행률
 support-crypto-summary = 암호화폐 주소
 sponsors-tier-special = 스페셜
 sponsors-tier-monthly = 월간
+sponsors-tier-past-monthly = 이전 월간
 sponsors-tier-one-time = 일회성
 
 ## Player and downloads

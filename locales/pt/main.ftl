@@ -322,6 +322,7 @@ support-goal-aria = Progresso da meta do GitHub Sponsors
 support-crypto-summary = Endereços de criptomoedas
 sponsors-tier-special = Especial
 sponsors-tier-monthly = Mensal
+sponsors-tier-past-monthly = Mensal anterior
 sponsors-tier-one-time = Único
 features-source-smb = SMB e NAS
 features-source-clippsly = Clippsly

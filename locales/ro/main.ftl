@@ -322,6 +322,7 @@ support-goal-aria = Progresul obiectivului GitHub Sponsors
 support-crypto-summary = Adrese crypto
 sponsors-tier-special = Special
 sponsors-tier-monthly = Lunar
+sponsors-tier-past-monthly = Foști lunari
 sponsors-tier-one-time = O singură dată
 features-source-smb = SMB și NAS
 features-source-clippsly = Clippsly

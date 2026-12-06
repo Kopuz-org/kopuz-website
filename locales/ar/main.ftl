@@ -310,6 +310,7 @@ support-goal-aria = تقدّم هدف GitHub Sponsors
 support-crypto-summary = عناوين العملات المشفرة
 sponsors-tier-special = خاص
 sponsors-tier-monthly = شهري
+sponsors-tier-past-monthly = شهري سابق
 sponsors-tier-one-time = مرة واحدة
 features-source-smb = SMB وNAS
 features-source-clippsly = Clippsly

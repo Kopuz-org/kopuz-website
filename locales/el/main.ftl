@@ -322,6 +322,7 @@ support-goal-aria = Πρόοδος στόχου GitHub Sponsors
 support-crypto-summary = Διευθύνσεις crypto
 sponsors-tier-special = Ειδική
 sponsors-tier-monthly = Μηνιαία
+sponsors-tier-past-monthly = Πρώην μηνιαίοι
 sponsors-tier-one-time = Εφάπαξ
 features-source-smb = SMB και NAS
 features-source-clippsly = Clippsly

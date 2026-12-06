@@ -334,6 +334,7 @@ support-goal-aria = GitHub Sponsors goal progress
 support-crypto-summary = Crypto addresses
 sponsors-tier-special = Special
 sponsors-tier-monthly = Monthly
+sponsors-tier-past-monthly = Past monthly
 sponsors-tier-one-time = One-time
 
 

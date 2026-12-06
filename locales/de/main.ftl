@@ -362,6 +362,7 @@ support-goal-aria = Fortschritt des Ziels bei GitHub Sponsors
 support-crypto-summary = Krypto-Adressen
 sponsors-tier-special = Spezial
 sponsors-tier-monthly = Monatlich
+sponsors-tier-past-monthly = Ehemals monatlich
 sponsors-tier-one-time = Einmalig
 
 ## Added in the 2026 copy pass

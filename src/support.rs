@@ -32,11 +32,14 @@ impl SponsorStats {
 pub(crate) struct SponsorsList {
     pub(crate) current: Vec<String>,
     pub(crate) past: Vec<String>,
+    #[serde(default)]
+    pub(crate) past_monthly: Vec<String>,
 }
 
 pub(crate) struct SponsorTiers {
     pub(crate) special: Vec<String>,
     pub(crate) monthly: Vec<String>,
+    pub(crate) past_monthly: Vec<String>,
     pub(crate) one_time: Vec<String>,
 }
 
@@ -63,9 +66,20 @@ impl SponsorsList {
     }
 
     fn regular_one_time(&self) -> impl Iterator<Item = &String> {
-        self.past
-            .iter()
-            .filter(|login| !Self::is_special_one_time(login))
+        self.past.iter().filter(|login| {
+            !Self::is_special_one_time(login)
+                && !self
+                    .past_monthly
+                    .iter()
+                    .any(|m| m.eq_ignore_ascii_case(login))
+        })
+    }
+
+    fn former_monthly(&self) -> impl Iterator<Item = &String> {
+        self.past_monthly.iter().filter(|login| {
+            !Self::is_special_one_time(login)
+                && !self.current.iter().any(|c| c.eq_ignore_ascii_case(login))
+        })
     }
 
     /// The three tiers the support page and the home page both render.
@@ -73,6 +87,7 @@ impl SponsorsList {
         SponsorTiers {
             special: SPECIAL_SPONSORS.iter().map(|s| s.to_string()).collect(),
             monthly: self.current.clone(),
+            past_monthly: self.former_monthly().cloned().collect(),
             one_time: self.regular_one_time().cloned().collect(),
         }
     }
@@ -90,15 +105,10 @@ impl SponsorsList {
             ]
             .map(String::from)
             .to_vec(),
-            past: [
-                "Iamknownasfesal",
-                "arda2k3",
-                "bulakemun",
-                "AniviaFlome",
-                "SeriousPassenger",
-            ]
-            .map(String::from)
-            .to_vec(),
+            past: ["Iamknownasfesal", "arda2k3", "bulakemun", "AniviaFlome"]
+                .map(String::from)
+                .to_vec(),
+            past_monthly: ["SeriousPassenger"].map(String::from).to_vec(),
         }
     }
 }
@@ -173,6 +183,7 @@ pub(crate) async fn fetch_sponsors_list() -> SponsorsList {
             return SponsorsList {
                 current: store.current.iter().map(|r| r.login.clone()).collect(),
                 past: store.past.iter().map(|r| r.login.clone()).collect(),
+                past_monthly: store.past_monthly.iter().map(|r| r.login.clone()).collect(),
             }
             .with_special_sponsors();
         }
@@ -220,7 +231,11 @@ pub(crate) async fn try_fetch_sponsors_list_via_scrape() -> Option<SponsorsList>
                         let past = extract_github_usernames(past_section);
 
                         if !current.is_empty() || !past.is_empty() {
-                            return Some(SponsorsList { current, past });
+                            return Some(SponsorsList {
+                                current,
+                                past,
+                                past_monthly: Vec::new(),
+                            });
                         }
                     }
                 }
@@ -532,6 +547,11 @@ pub(crate) fn Sponsors() -> impl IntoView {
                             <SponsorTier
                                 label=move_tr!("sponsors-tier-monthly")
                                 logins=tiers.monthly
+                                size=36
+                            />
+                            <SponsorTier
+                                label=move_tr!("sponsors-tier-past-monthly")
+                                logins=tiers.past_monthly
                                 size=36
                             />
                             <SponsorTier

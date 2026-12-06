@@ -321,6 +321,7 @@ support-goal-aria = GitHub Sponsors cél haladása
 support-crypto-summary = Kriptocímek
 sponsors-tier-special = Különleges
 sponsors-tier-monthly = Havi
+sponsors-tier-past-monthly = Korábbi havi
 sponsors-tier-one-time = Egyszeri
 features-source-smb = SMB és NAS
 features-source-clippsly = Clippsly

@@ -353,6 +353,7 @@ support-goal-aria = Kemajuan target GitHub Sponsors
 support-crypto-summary = Alamat kripto
 sponsors-tier-special = Spesial
 sponsors-tier-monthly = Bulanan
+sponsors-tier-past-monthly = Bulanan sebelumnya
 sponsors-tier-one-time = Sekali bayar
 
 ## Player and downloads

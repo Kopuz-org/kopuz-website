@@ -352,6 +352,7 @@ support-goal-aria = GitHub Sponsors目標の達成状況
 support-crypto-summary = 暗号資産のアドレス
 sponsors-tier-special = スペシャル
 sponsors-tier-monthly = 月額
+sponsors-tier-past-monthly = 過去の月額
 sponsors-tier-one-time = 単発
 
 ## Player and downloads

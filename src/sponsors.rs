@@ -24,7 +24,45 @@ pub struct SponsorRecord {
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct SponsorsStore {
     pub current: Vec<SponsorRecord>,
+    /// One-time donors.
     pub past: Vec<SponsorRecord>,
+    /// Sponsors who used to give monthly and have since stopped.
+    #[serde(default)]
+    pub past_monthly: Vec<SponsorRecord>,
+}
+
+fn has(list: &[SponsorRecord], login: &str) -> bool {
+    list.iter().any(|r| r.login.eq_ignore_ascii_case(login))
+}
+
+/// Former monthly sponsors from before the store tracked them separately.
+/// GitHub's public page lumps every past sponsor together, so these can't be
+/// told apart from one-time donors automatically.
+const KNOWN_FORMER_MONTHLY: &[&str] = &[
+    "m110",
+    "ozanshx",
+    "nmariscal86",
+    "SeriousPassenger",
+    "peachey2k2",
+];
+
+/// Move any known former monthly sponsor out of the one-time list.
+fn migrate_former_monthly(store: &mut SponsorsStore) {
+    for &login in KNOWN_FORMER_MONTHLY {
+        if has(&store.current, login) {
+            continue;
+        }
+        if let Some(pos) = store
+            .past
+            .iter()
+            .position(|r| r.login.eq_ignore_ascii_case(login))
+        {
+            let record = store.past.remove(pos);
+            if !has(&store.past_monthly, login) {
+                store.past_monthly.push(record);
+            }
+        }
+    }
 }
 
 pub type SponsorsState = Arc<RwLock<SponsorsStore>>;
@@ -47,7 +85,8 @@ fn persist(path: &Path, store: &SponsorsStore) {
 }
 
 pub async fn load_or_bootstrap(path: &Path) -> SponsorsState {
-    let store = load(path).unwrap_or_default();
+    let mut store = load(path).unwrap_or_default();
+    migrate_former_monthly(&mut store);
     let state = Arc::new(RwLock::new(store));
     sync_from_github(&state, path).await;
     state
@@ -125,26 +164,25 @@ fn reconcile(
         })
         .collect();
 
-    // Anyone who dropped out of the current list becomes a past sponsor.
+    // Anyone who dropped out of the current list was a monthly sponsor, so
+    // they become a past monthly sponsor (not a one-time donor).
     for old in &store.current {
         let still_current = current.iter().any(|l| l.eq_ignore_ascii_case(&old.login));
-        let already_past = store
-            .past
-            .iter()
-            .any(|r| r.login.eq_ignore_ascii_case(&old.login));
-        if !still_current && !already_past {
-            store.past.push(old.clone());
+        if !still_current && !has(&store.past_monthly, &old.login) {
+            store.past_monthly.push(old.clone());
         }
     }
 
-    // The past section on GitHub is paginated, so only add — never drop
-    // history just because it's beyond the first page.
+    // A former monthly sponsor who came back is current again.
+    store
+        .past_monthly
+        .retain(|r| !current.iter().any(|l| l.eq_ignore_ascii_case(&r.login)));
+
+    // GitHub's past section mixes former monthly and one-time sponsors; anyone
+    // not already known as former monthly is treated as one-time. It's also
+    // paginated, so only add — never drop history beyond the first page.
     for login in past {
-        if !store
-            .past
-            .iter()
-            .any(|r| r.login.eq_ignore_ascii_case(login))
-        {
+        if !has(&store.past, login) && !has(&store.past_monthly, login) {
             store.past.push(SponsorRecord {
                 login: login.clone(),
                 monthly_price_in_cents: 0,
@@ -200,6 +238,9 @@ fn apply_event(store: &mut SponsorsStore, event: &SponsorshipEvent) {
             .current
             .retain(|r| !r.login.eq_ignore_ascii_case(login));
         store.past.retain(|r| !r.login.eq_ignore_ascii_case(login));
+        store
+            .past_monthly
+            .retain(|r| !r.login.eq_ignore_ascii_case(login));
         return;
     }
 
@@ -221,6 +262,9 @@ fn apply_event(store: &mut SponsorsStore, event: &SponsorshipEvent) {
                 store
                     .current
                     .retain(|r| !r.login.eq_ignore_ascii_case(login));
+                store
+                    .past_monthly
+                    .retain(|r| !r.login.eq_ignore_ascii_case(login));
                 store.current.push(record);
             }
         }
@@ -232,7 +276,10 @@ fn apply_event(store: &mut SponsorsStore, event: &SponsorshipEvent) {
             {
                 let mut record = store.current.remove(pos);
                 record.monthly_price_in_cents = monthly_price_in_cents;
-                store.past.push(record);
+                store
+                    .past_monthly
+                    .retain(|r| !r.login.eq_ignore_ascii_case(login));
+                store.past_monthly.push(record);
             }
         }
         "tier_changed" | "edited" => {
@@ -338,16 +385,38 @@ mod sync_tests {
         let mut store = SponsorsStore {
             current: vec![rec("a", 222), rec("b", 222)],
             past: vec![rec("old", 0)],
+            past_monthly: vec![rec("back", 0)],
         };
-        reconcile(&mut store, &s(&["b", "new"]), &s(&["x"]), Some(40));
+        reconcile(
+            &mut store,
+            &s(&["b", "new", "back"]),
+            &s(&["x", "a"]),
+            Some(60),
+        );
 
         let cur: Vec<_> = store
             .current
             .iter()
             .map(|r| (r.login.as_str(), r.monthly_price_in_cents))
             .collect();
-        assert_eq!(cur, vec![("b", 2000), ("new", 2000)]);
-        let past: Vec<_> = store.past.iter().map(|r| r.login.as_str()).collect();
-        assert_eq!(past, vec!["old", "a", "x"]);
+        assert_eq!(cur, vec![("b", 2000), ("new", 2000), ("back", 2000)]);
+        let names = |l: &[SponsorRecord]| l.iter().map(|r| r.login.clone()).collect::<Vec<_>>();
+        // "a" stopped monthly: past monthly, not one-time, even though GitHub
+        // lists them under past sponsors.
+        assert_eq!(names(&store.past_monthly), vec!["a"]);
+        assert_eq!(names(&store.past), vec!["old", "x"]);
+    }
+
+    #[test]
+    fn migration_moves_known_former_monthly_out_of_one_time() {
+        let mut store = SponsorsStore {
+            current: vec![],
+            past: vec![rec("m110", 0), rec("arda2k3", 0)],
+            past_monthly: vec![],
+        };
+        migrate_former_monthly(&mut store);
+        assert_eq!(store.past.len(), 1);
+        assert_eq!(store.past[0].login, "arda2k3");
+        assert_eq!(store.past_monthly[0].login, "m110");
     }
 }

@@ -440,6 +440,10 @@ fn HomeSponsors() -> impl IntoView {
                     {move || sponsors_list.get().map(|sponsors| {
                         let tiers = sponsors.tiers();
                         let monthly = counted(move_tr!("sponsors-tier-monthly"), tiers.monthly.len());
+                        let past_monthly = counted(
+                            move_tr!("sponsors-tier-past-monthly"),
+                            tiers.past_monthly.len(),
+                        );
                         let one_time = counted(
                             move_tr!("sponsors-tier-one-time"),
                             tiers.one_time.len(),
@@ -453,6 +457,11 @@ fn HomeSponsors() -> impl IntoView {
                                     size=56
                                 />
                                 <SponsorTierRow label=monthly logins=tiers.monthly size=36/>
+                                <SponsorTierRow
+                                    label=past_monthly
+                                    logins=tiers.past_monthly
+                                    size=36
+                                />
                                 <SponsorTierRow label=one_time logins=tiers.one_time size=36/>
                             </div>
                         }

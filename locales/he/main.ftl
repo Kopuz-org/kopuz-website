@@ -310,6 +310,7 @@ support-goal-aria = התקדמות יעד GitHub Sponsors
 support-crypto-summary = כתובות קריפטו
 sponsors-tier-special = מיוחד
 sponsors-tier-monthly = חודשי
+sponsors-tier-past-monthly = חודשי לשעבר
 sponsors-tier-one-time = חד-פעמי
 features-source-smb = SMB ו-NAS
 features-source-clippsly = Clippsly

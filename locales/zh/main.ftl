@@ -352,6 +352,7 @@ support-goal-aria = GitHub Sponsors 目标进度
 support-crypto-summary = 加密货币地址
 sponsors-tier-special = 特别
 sponsors-tier-monthly = 每月
+sponsors-tier-past-monthly = 过往月度
 sponsors-tier-one-time = 一次性
 
 ## Player and downloads
