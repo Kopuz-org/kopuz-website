@@ -13,7 +13,7 @@ use std::{
 };
 use tokio::sync::RwLock;
 
-use crate::support::{fetch_sponsor_stats_via_scrape, fetch_sponsors_list_via_scrape};
+use crate::support::{try_fetch_sponsor_stats_via_scrape, try_fetch_sponsors_list_via_scrape};
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct SponsorRecord {
@@ -47,40 +47,100 @@ fn persist(path: &Path, store: &SponsorsStore) {
 }
 
 pub async fn load_or_bootstrap(path: &Path) -> SponsorsState {
-    if let Some(store) = load(path) {
-        return Arc::new(RwLock::new(store));
+    let store = load(path).unwrap_or_default();
+    let state = Arc::new(RwLock::new(store));
+    sync_from_github(&state, path).await;
+    state
+}
+
+/// How often the stored sponsor list is reconciled against the public GitHub
+/// Sponsors page. Webhooks give instant updates, but if one is missed (or the
+/// webhook isn't delivering at all) this keeps the site from going stale.
+const SYNC_INTERVAL: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
+pub fn spawn_periodic_sync(state: SponsorsState, path: PathBuf) {
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(SYNC_INTERVAL);
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        interval.tick().await; // first tick fires immediately; startup already synced
+        loop {
+            interval.tick().await;
+            sync_from_github(&state, &path).await;
+        }
+    });
+}
+
+/// Reconcile the store with the public sponsors page. The page is the source
+/// of truth for *who* is a current/past public sponsor; private sponsors never
+/// appear there, so they can never leak in through this path. If the page
+/// can't be fetched or parsed, the store is left untouched.
+pub async fn sync_from_github(state: &SponsorsState, path: &Path) {
+    let Some(list) = try_fetch_sponsors_list_via_scrape().await else {
+        eprintln!("sponsors sync: could not read GitHub sponsors page; keeping stored data");
+        return;
+    };
+    let stats = try_fetch_sponsor_stats_via_scrape().await;
+
+    let updated = {
+        let mut store = state.write().await;
+        reconcile(&mut store, &list.current, &list.past, stats.map(|s| s.current_monthly_income));
+        store.clone()
+    };
+    persist(path, &updated);
+}
+
+fn reconcile(
+    store: &mut SponsorsStore,
+    current: &[String],
+    past: &[String],
+    monthly_income_dollars: Option<u32>,
+) {
+    let find = |list: &[SponsorRecord], login: &str| {
+        list.iter()
+            .find(|r| r.login.eq_ignore_ascii_case(login))
+            .map(|r| r.monthly_price_in_cents)
+    };
+
+    // GitHub only exposes the overall goal progress, not per-sponsor amounts,
+    // so spread the total evenly (same approach as the original bootstrap).
+    let per_sponsor_cents = match monthly_income_dollars {
+        Some(income) if !current.is_empty() => (income as i64 * 100) / current.len() as i64,
+        _ => 0,
+    };
+
+    let new_current: Vec<SponsorRecord> = current
+        .iter()
+        .map(|login| SponsorRecord {
+            login: login.clone(),
+            monthly_price_in_cents: if monthly_income_dollars.is_some() {
+                per_sponsor_cents
+            } else {
+                find(&store.current, login).unwrap_or(0)
+            },
+        })
+        .collect();
+
+    // Anyone who dropped out of the current list becomes a past sponsor.
+    for old in &store.current {
+        let still_current = current.iter().any(|l| l.eq_ignore_ascii_case(&old.login));
+        let already_past = store.past.iter().any(|r| r.login.eq_ignore_ascii_case(&old.login));
+        if !still_current && !already_past {
+            store.past.push(old.clone());
+        }
     }
 
-    let list = fetch_sponsors_list_via_scrape().await;
-    let stats = fetch_sponsor_stats_via_scrape().await;
-
-    let per_sponsor_cents = if list.current.is_empty() {
-        0
-    } else {
-        (stats.current_monthly_income as i64 * 100) / list.current.len() as i64
-    };
-
-    let store = SponsorsStore {
-        current: list
-            .current
-            .into_iter()
-            .map(|login| SponsorRecord {
-                login,
-                monthly_price_in_cents: per_sponsor_cents,
-            })
-            .collect(),
-        past: list
-            .past
-            .into_iter()
-            .map(|login| SponsorRecord {
-                login,
+    // The past section on GitHub is paginated, so only add — never drop
+    // history just because it's beyond the first page.
+    for login in past {
+        if !store.past.iter().any(|r| r.login.eq_ignore_ascii_case(login)) {
+            store.past.push(SponsorRecord {
+                login: login.clone(),
                 monthly_price_in_cents: 0,
-            })
-            .collect(),
-    };
+            });
+        }
+    }
 
-    persist(path, &store);
-    Arc::new(RwLock::new(store))
+    store.current = new_current;
 }
 
 #[derive(Debug, Deserialize)]
@@ -245,4 +305,30 @@ pub async fn webhook_handler(
     persist(&config.state_path, &updated);
 
     StatusCode::OK
+}
+
+#[cfg(test)]
+mod sync_tests {
+    use super::*;
+
+    fn rec(login: &str, cents: i64) -> SponsorRecord {
+        SponsorRecord { login: login.into(), monthly_price_in_cents: cents }
+    }
+    fn s(v: &[&str]) -> Vec<String> {
+        v.iter().map(|x| x.to_string()).collect()
+    }
+
+    #[test]
+    fn reconcile_moves_dropped_to_past_and_adds_new() {
+        let mut store = SponsorsStore {
+            current: vec![rec("a", 222), rec("b", 222)],
+            past: vec![rec("old", 0)],
+        };
+        reconcile(&mut store, &s(&["b", "new"]), &s(&["x"]), Some(40));
+
+        let cur: Vec<_> = store.current.iter().map(|r| (r.login.as_str(), r.monthly_price_in_cents)).collect();
+        assert_eq!(cur, vec![("b", 2000), ("new", 2000)]);
+        let past: Vec<_> = store.past.iter().map(|r| r.login.as_str()).collect();
+        assert_eq!(past, vec!["old", "a", "x"]);
+    }
 }

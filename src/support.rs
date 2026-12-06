@@ -184,6 +184,15 @@ pub(crate) async fn fetch_sponsors_list() -> SponsorsList {
 }
 
 pub(crate) async fn fetch_sponsors_list_via_scrape() -> SponsorsList {
+    try_fetch_sponsors_list_via_scrape()
+        .await
+        .unwrap_or_else(SponsorsList::fallback)
+}
+
+/// Like `fetch_sponsors_list_via_scrape`, but returns `None` instead of the
+/// hardcoded fallback when GitHub can't be reached or parsed, so callers that
+/// persist the result never overwrite real data with placeholder data.
+pub(crate) async fn try_fetch_sponsors_list_via_scrape() -> Option<SponsorsList> {
     #[cfg(feature = "ssr")]
     {
         let url = "https://github.com/sponsors/temidaradev";
@@ -211,7 +220,7 @@ pub(crate) async fn fetch_sponsors_list_via_scrape() -> SponsorsList {
                         let past = extract_github_usernames(past_section);
 
                         if !current.is_empty() || !past.is_empty() {
-                            return SponsorsList { current, past };
+                            return Some(SponsorsList { current, past });
                         }
                     }
                 }
@@ -219,7 +228,7 @@ pub(crate) async fn fetch_sponsors_list_via_scrape() -> SponsorsList {
         }
     }
 
-    SponsorsList::fallback()
+    None
 }
 
 #[cfg(feature = "ssr")]
@@ -313,6 +322,12 @@ async fn fetch_sponsor_stats() -> SponsorStats {
 }
 
 pub(crate) async fn fetch_sponsor_stats_via_scrape() -> SponsorStats {
+    try_fetch_sponsor_stats_via_scrape()
+        .await
+        .unwrap_or_else(SponsorStats::fallback)
+}
+
+pub(crate) async fn try_fetch_sponsor_stats_via_scrape() -> Option<SponsorStats> {
     #[cfg(feature = "ssr")]
     {
         let url = "https://github.com/sponsors/temidaradev";
@@ -335,18 +350,18 @@ pub(crate) async fn fetch_sponsor_stats_via_scrape() -> SponsorStats {
                     let current_monthly_income = (monthly_goal * progress_percent) / 100;
 
                     if monthly_goal > 0 {
-                        return SponsorStats {
+                        return Some(SponsorStats {
                             monthly_goal,
                             current_monthly_income,
                             progress_percent,
-                        };
+                        });
                     }
                 }
             }
         }
     }
 
-    SponsorStats::fallback()
+    None
 }
 
 const CRYPTO: &[(&str, &str)] = &[

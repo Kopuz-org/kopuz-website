@@ -121,6 +121,7 @@ async fn main() {
     }
 
     let sponsors_state = sponsors::load_or_bootstrap(&state_path).await;
+    sponsors::spawn_periodic_sync(sponsors_state.clone(), state_path.clone());
 
     let app_state = AppState {
         leptos_options: leptos_options.clone(),
