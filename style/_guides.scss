@@ -252,3 +252,35 @@
     transition: none;
   }
 }
+
+/* Group headings on the index and in the side menu. */
+.guide-group-title {
+  margin-block: 40px 4px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.guide-group-title:first-child {
+  margin-block-start: 8px;
+}
+.guide-side-group {
+  display: none;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+@media (min-width: 1024px) {
+  .guide-side-group {
+    display: block;
+    margin-block-start: 14px;
+  }
+  .guide-side-group:first-child {
+    margin-block-start: 0;
+  }
+}

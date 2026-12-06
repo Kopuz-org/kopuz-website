@@ -5,64 +5,158 @@ use crate::download::Snippet;
 use crate::icons::Icon;
 use crate::shell::internal_href;
 
+/// Which heading a guide sits under on the index and in the side menu.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum GuideGroup {
+    General,
+    Sources,
+}
+
 /// One row of the guides index and one `/guides/:service` page.
 pub struct Guide {
     pub slug: &'static str,
     pub name: &'static str,
     pub canonical: &'static str,
+    pub group: GuideGroup,
+    /// Kept stable so links to `/guides#spotify` from the old single page
+    /// still land on the right row.
+    pub anchor: &'static str,
+    pub icon: &'static str,
 }
 
-pub static GUIDES: [Guide; 10] = [
+const fn guide(
+    slug: &'static str,
+    name: &'static str,
+    canonical: &'static str,
+    group: GuideGroup,
+    anchor: &'static str,
+    icon: &'static str,
+) -> Guide {
     Guide {
-        slug: "nextcloud",
-        name: "Nextcloud",
-        canonical: "https://kopuz.moe/guides/nextcloud",
-    },
-    Guide {
-        slug: "smb",
-        name: "SMB and NAS",
-        canonical: "https://kopuz.moe/guides/smb",
-    },
-    Guide {
-        slug: "youtube-music",
-        name: "YouTube Music",
-        canonical: "https://kopuz.moe/guides/youtube-music",
-    },
-    Guide {
-        slug: "apple-music",
-        name: "Apple Music",
-        canonical: "https://kopuz.moe/guides/apple-music",
-    },
-    Guide {
-        slug: "soundcloud",
-        name: "SoundCloud",
-        canonical: "https://kopuz.moe/guides/soundcloud",
-    },
-    Guide {
-        slug: "spotify",
-        name: "Spotify",
-        canonical: "https://kopuz.moe/guides/spotify",
-    },
-    Guide {
-        slug: "clippsly",
-        name: "Clippsly",
-        canonical: "https://kopuz.moe/guides/clippsly",
-    },
-    Guide {
-        slug: "audio-cds",
-        name: "Audio CDs",
-        canonical: "https://kopuz.moe/guides/audio-cds",
-    },
-    Guide {
-        slug: "settings",
-        name: "Settings and files",
-        canonical: "https://kopuz.moe/guides/settings",
-    },
-    Guide {
-        slug: "logs",
-        name: "Logs and bug reports",
-        canonical: "https://kopuz.moe/guides/logs",
-    },
+        slug,
+        name,
+        canonical,
+        group,
+        anchor,
+        icon,
+    }
+}
+
+use GuideGroup::{General, Sources};
+
+pub static GUIDES: [Guide; 14] = [
+    guide(
+        "getting-started",
+        "Getting started",
+        "https://kopuz.moe/guides/getting-started",
+        General,
+        "getting-started",
+        "compass",
+    ),
+    guide(
+        "themes",
+        "Themes and colors",
+        "https://kopuz.moe/guides/themes",
+        General,
+        "themes",
+        "sun",
+    ),
+    guide(
+        "plugins",
+        "Plugins",
+        "https://kopuz.moe/guides/plugins",
+        General,
+        "plugins",
+        "puzzle",
+    ),
+    guide(
+        "command-line",
+        "Command line",
+        "https://kopuz.moe/guides/command-line",
+        General,
+        "command-line",
+        "terminal",
+    ),
+    guide(
+        "settings",
+        "Settings and files",
+        "https://kopuz.moe/guides/settings",
+        General,
+        "settings",
+        "folder",
+    ),
+    guide(
+        "logs",
+        "Logs and bug reports",
+        "https://kopuz.moe/guides/logs",
+        General,
+        "logs",
+        "info",
+    ),
+    guide(
+        "nextcloud",
+        "Nextcloud",
+        "https://kopuz.moe/guides/nextcloud",
+        Sources,
+        "nextcloud",
+        "nextcloud",
+    ),
+    guide(
+        "smb",
+        "SMB and NAS",
+        "https://kopuz.moe/guides/smb",
+        Sources,
+        "smb",
+        "hard-drive",
+    ),
+    guide(
+        "youtube-music",
+        "YouTube Music",
+        "https://kopuz.moe/guides/youtube-music",
+        Sources,
+        "ytmusic",
+        "youtube-music",
+    ),
+    guide(
+        "apple-music",
+        "Apple Music",
+        "https://kopuz.moe/guides/apple-music",
+        Sources,
+        "applemusic",
+        "apple-music",
+    ),
+    guide(
+        "soundcloud",
+        "SoundCloud",
+        "https://kopuz.moe/guides/soundcloud",
+        Sources,
+        "soundcloud",
+        "soundcloud",
+    ),
+    guide(
+        "spotify",
+        "Spotify",
+        "https://kopuz.moe/guides/spotify",
+        Sources,
+        "spotify",
+        "spotify",
+    ),
+    guide(
+        "clippsly",
+        "Clippsly",
+        "https://kopuz.moe/guides/clippsly",
+        Sources,
+        "clippsly",
+        "cloud",
+    ),
+    guide(
+        "audio-cds",
+        "Audio CDs",
+        "https://kopuz.moe/guides/audio-cds",
+        Sources,
+        "audio-cds",
+        "disc",
+    ),
 ];
 
 pub fn guide_by_slug(slug: &str) -> Option<&'static Guide> {
@@ -73,8 +167,23 @@ fn guide_href(slug: &str) -> String {
     internal_href(&format!("/guides/{slug}"))
 }
 
+fn group_title(group: GuideGroup) -> Signal<String> {
+    match group {
+        General => move_tr!("guides-group-general"),
+        Sources => move_tr!("guides-group-sources"),
+    }
+}
+
+fn guides_in(group: GuideGroup) -> impl Iterator<Item = &'static Guide> {
+    GUIDES.iter().filter(move |guide| guide.group == group)
+}
+
 pub(crate) fn guide_description(slug: &str) -> Signal<String> {
     match slug {
+        "getting-started" => move_tr!("guide-start-meta-desc"),
+        "themes" => move_tr!("guide-themes-meta-desc"),
+        "plugins" => move_tr!("guide-plugins-meta-desc"),
+        "command-line" => move_tr!("guide-cli-meta-desc"),
         "nextcloud" => move_tr!("guide-nextcloud-meta-desc"),
         "youtube-music" => move_tr!("guide-ytmusic-meta-desc"),
         "apple-music" => move_tr!("guide-applemusic-meta-desc"),
@@ -90,6 +199,10 @@ pub(crate) fn guide_description(slug: &str) -> Signal<String> {
 
 fn guide_summary(slug: &str) -> Signal<String> {
     match slug {
+        "getting-started" => move_tr!("guide-start-summary"),
+        "themes" => move_tr!("guide-themes-summary"),
+        "plugins" => move_tr!("guide-plugins-summary"),
+        "command-line" => move_tr!("guide-cli-summary"),
         "nextcloud" => move_tr!("guide-nextcloud-summary"),
         "youtube-music" => move_tr!("guide-ytmusic-summary"),
         "apple-music" => move_tr!("guide-applemusic-summary"),
@@ -103,37 +216,36 @@ fn guide_summary(slug: &str) -> Signal<String> {
     }
 }
 
-/// The guides index. The ids are the anchors the single-page guides used, so
-/// links to `/guides#spotify` still land on the right row.
+/// The guides index, one list per group.
 #[component]
 pub fn GuideIndex() -> impl IntoView {
     view! {
-        <ul class="guide-index">
-            {GUIDES.iter().map(|guide| {
-                let (anchor, icon) = match guide.slug {
-                    "youtube-music" => ("ytmusic", "youtube-music"),
-                    "apple-music" => ("applemusic", "apple-music"),
-                    "smb" => ("smb", "hard-drive"),
-                    "clippsly" => ("clippsly", "cloud"),
-                    "audio-cds" => ("audio-cds", "disc"),
-                    "settings" => ("settings", "folder"),
-                    "logs" => ("logs", "info"),
-                    slug => (slug, slug),
-                };
+        {[General, Sources]
+            .into_iter()
+            .map(|group| {
                 view! {
-                    <li id=anchor>
-                        <a href=guide_href(guide.slug)>
-                            <Icon name=icon size=20/>
-                            <span class="guide-index-copy">
-                                <span class="guide-index-name">{guide.name}</span>
-                                <span class="guide-index-desc">{guide_summary(guide.slug)}</span>
-                            </span>
-                            <Icon name="chevron-right" size=16 class="guide-index-go"/>
-                        </a>
-                    </li>
+                    <h2 class="guide-group-title">{group_title(group)}</h2>
+                    <ul class="guide-index">
+                        {guides_in(group)
+                            .map(|guide| {
+                                view! {
+                                    <li id=guide.anchor>
+                                        <a href=guide_href(guide.slug)>
+                                            <Icon name=guide.icon size=20/>
+                                            <span class="guide-index-copy">
+                                                <span class="guide-index-name">{guide.name}</span>
+                                                <span class="guide-index-desc">{guide_summary(guide.slug)}</span>
+                                            </span>
+                                            <Icon name="chevron-right" size=16 class="guide-index-go"/>
+                                        </a>
+                                    </li>
+                                }
+                            })
+                            .collect_view()}
+                    </ul>
                 }
-            }).collect_view()}
-        </ul>
+            })
+            .collect_view()}
     }
 }
 
@@ -141,19 +253,26 @@ pub fn GuideIndex() -> impl IntoView {
 fn GuideSide(current: &'static str) -> impl IntoView {
     view! {
         <nav class="guide-side" aria-label=move_tr!("guides-title")>
-            {GUIDES
-                .iter()
-                .map(|guide| {
-                    let is_current = guide.slug == current;
+            {[General, Sources]
+                .into_iter()
+                .map(|group| {
                     view! {
-                        <a
-                            href=guide_href(guide.slug)
-                            class="guide-side-link"
-                            class:is-current=is_current
-                            aria-current=is_current.then_some("page")
-                        >
-                            {guide.name}
-                        </a>
+                        <span class="guide-side-group">{group_title(group)}</span>
+                        {guides_in(group)
+                            .map(|guide| {
+                                let is_current = guide.slug == current;
+                                view! {
+                                    <a
+                                        href=guide_href(guide.slug)
+                                        class="guide-side-link"
+                                        class:is-current=is_current
+                                        aria-current=is_current.then_some("page")
+                                    >
+                                        {guide.name}
+                                    </a>
+                                }
+                            })
+                            .collect_view()}
                     }
                 })
                 .collect_view()}
@@ -170,6 +289,10 @@ pub fn GuideArticle(guide: &'static Guide) -> impl IntoView {
                 <div class="guide-main">
                     <h1>{guide.name}</h1>
                     {match guide.slug {
+                        "getting-started" => view! { <GettingStartedGuide/> }.into_any(),
+                        "themes" => view! { <ThemesGuide/> }.into_any(),
+                        "plugins" => view! { <PluginsGuide/> }.into_any(),
+                        "command-line" => view! { <CommandLineGuide/> }.into_any(),
                         "nextcloud" => view! { <NextcloudGuide/> }.into_any(),
                         "youtube-music" => view! { <YtMusic/> }.into_any(),
                         "apple-music" => view! { <AppleMusicGuide/> }.into_any(),
@@ -738,6 +861,291 @@ fn LogsGuide() -> impl IntoView {
                 <p class="prose">{move_tr!("logs-report-desc")}</p>
                 <OutLink href="https://github.com/Kopuz-org/kopuz/issues/new">
                     {move_tr!("logs-report-link")}
+                </OutLink>
+            </div>
+        </div>
+    }
+}
+
+/// A link to another guide on this site.
+#[component]
+fn GuideLink(slug: &'static str, children: Children) -> impl IntoView {
+    view! { <a class="text-link" href=guide_href(slug)>{children()}</a> }
+}
+
+#[component]
+fn GettingStartedGuide() -> impl IntoView {
+    view! {
+        <p class="lede">{move_tr!("start-subtitle")}</p>
+        <div class="guide-blocks">
+            <div>
+                <h2>{move_tr!("start-apps-title")}</h2>
+                <p class="prose">{move_tr!("start-apps-desc")}</p>
+                <p class="prose">{move_tr!("start-apps-daemon")}</p>
+                <a class="text-link guide-link" href=internal_href("/download")>
+                    {move_tr!("start-apps-download")}
+                </a>
+            </div>
+            <div>
+                <h2>{move_tr!("start-music-title")}</h2>
+                <ol class="guide-steps">
+                    <li>{move_tr!("start-music-1")}</li>
+                    <li>{move_tr!("start-music-2")}</li>
+                    <li>{move_tr!("start-music-3")}</li>
+                </ol>
+                <p class="prose guide-aside guide-after-list">{move_tr!("start-music-note")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("start-sources-title")}</h2>
+                <p class="prose">{move_tr!("start-sources-desc")}</p>
+                <ul class="guide-list">
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("start-sources-files-lead")}</span>
+                        {move_tr!("start-sources-files")}" "
+                        <GuideLink slug="smb">{move_tr!("start-sources-smb-link")}</GuideLink>
+                    </li>
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("start-sources-server-lead")}</span>
+                        {move_tr!("start-sources-server")}" "
+                        <GuideLink slug="nextcloud">{move_tr!("start-sources-nextcloud-link")}</GuideLink>
+                    </li>
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("start-sources-streaming-lead")}</span>
+                        {move_tr!("start-sources-streaming")}
+                    </li>
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("start-sources-cd-lead")}</span>
+                        {move_tr!("start-sources-cd")}" "
+                        <GuideLink slug="audio-cds">{move_tr!("start-sources-cd-link")}</GuideLink>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h2>{move_tr!("start-switch-title")}</h2>
+                <p class="prose">{move_tr!("start-switch-desc")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("start-yours-title")}</h2>
+                <p class="prose">{move_tr!("start-yours-desc")}</p>
+                <GuideLink slug="themes">{move_tr!("start-yours-link")}</GuideLink>
+            </div>
+            <div>
+                <h2>{move_tr!("start-updates-title")}</h2>
+                <p class="prose">{move_tr!("start-updates-desc")}</p>
+                <p class="prose">{move_tr!("start-updates-nightly")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("start-help-title")}</h2>
+                <p class="prose">{move_tr!("start-help-desc")}</p>
+                <GuideLink slug="logs">{move_tr!("start-help-link")}</GuideLink>
+            </div>
+        </div>
+    }
+}
+
+const MATUGEN_TEMPLATE: &str = r#"{
+  "bg":             "{{colors.surface.default.hex}}",
+  "text":           "{{colors.on_surface.default.hex}}",
+  "text-muted":     "{{colors.on_surface_variant.default.hex}}",
+  "surface":        "{{colors.outline.default.hex}}",
+  "progress":       "{{colors.primary.default.hex}}",
+  "accent-soft":    "{{colors.primary_fixed_dim.default.hex}}",
+  "accent":         "{{colors.primary.default.hex}}",
+  "accent-alt":     "{{colors.tertiary.default.hex}}",
+  "accent-deep":    "{{colors.primary_container.default.hex}}",
+  "highlight":      "{{colors.secondary.default.hex}}",
+  "highlight-dark": "{{colors.secondary_container.default.hex}}",
+  "danger":         "{{colors.error.default.hex}}",
+  "raised":         "{{colors.surface_container.default.hex}}"
+}"#;
+
+const MATUGEN_CONFIG: &str = r#"[templates.kopuz]
+input_path = "~/.config/matugen/templates/kopuz.json"
+output_path = "~/.config/kopuz/matugen.json""#;
+
+#[component]
+fn ThemesGuide() -> impl IntoView {
+    view! {
+        <p class="lede">{move_tr!("themes-subtitle")}</p>
+        <div class="guide-blocks">
+            <div>
+                <h2>{move_tr!("themes-builtin-title")}</h2>
+                <p class="prose">{move_tr!("themes-builtin-desc")}</p>
+                <p class="prose">{move_tr!("themes-builtin-albumart")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("themes-custom-title")}</h2>
+                <p class="prose">{move_tr!("themes-custom-desc")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("themes-live-title")}</h2>
+                <p class="prose">{move_tr!("themes-live-desc")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("themes-pywal-title")}</h2>
+                <p class="prose">{move_tr!("themes-pywal-desc")}</p>
+                <Snippet code="wal -i ~/wallpapers/whatever.png"/>
+            </div>
+            <div>
+                <h2>{move_tr!("themes-matugen-title")}</h2>
+                <p class="prose">{move_tr!("themes-matugen-template")}</p>
+                <Snippet code=MATUGEN_TEMPLATE/>
+                <p class="prose">{move_tr!("themes-matugen-config")}</p>
+                <Snippet code=MATUGEN_CONFIG/>
+                <p class="prose guide-aside">{move_tr!("themes-matugen-note")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("themes-palette-title")}</h2>
+                <p class="prose">{move_tr!("themes-palette-desc")}</p>
+                <ul class="guide-list">
+                    <li>{move_tr!("themes-palette-partial")}</li>
+                    <li>{move_tr!("themes-palette-any")}</li>
+                    <li>{move_tr!("themes-palette-poll")}</li>
+                </ul>
+            </div>
+            <div>
+                <h2>{move_tr!("themes-config-title")}</h2>
+                <p class="prose">{move_tr!("themes-config-desc")}</p>
+                <Snippet code="KOPUZ_CONFIG_THEME=catppuccin kopuz"/>
+                <GuideLink slug="settings">{move_tr!("themes-config-link")}</GuideLink>
+            </div>
+        </div>
+    }
+}
+
+const PLUGIN_TREE: &str = "plugins/
+  internet-archive/
+    kopuz-plugin.toml
+    plugin.wasm";
+
+#[component]
+fn PluginsGuide() -> impl IntoView {
+    view! {
+        <p class="lede">{move_tr!("plugins-subtitle")}</p>
+        <div class="guide-blocks">
+            <div>
+                <h2>{move_tr!("plugins-kinds-title")}</h2>
+                <ul class="guide-list">
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("plugins-kind-sandboxed-lead")}</span>
+                        {move_tr!("plugins-kind-sandboxed")}
+                    </li>
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("plugins-kind-native-lead")}</span>
+                        {move_tr!("plugins-kind-native")}
+                    </li>
+                    <li>
+                        <span class="guide-step-lead">{move_tr!("plugins-kind-community-lead")}</span>
+                        {move_tr!("plugins-kind-community")}
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h2>{move_tr!("plugins-install-title")}</h2>
+                <ol class="guide-steps">
+                    <li>{move_tr!("plugins-install-1")}</li>
+                    <li>{move_tr!("plugins-install-2")}</li>
+                    <li>{move_tr!("plugins-install-3")}</li>
+                </ol>
+                <p class="prose guide-aside guide-after-list">{move_tr!("plugins-install-note")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("plugins-safe-title")}</h2>
+                <p class="prose">{move_tr!("plugins-safe-desc")}</p>
+                <p class="prose">{move_tr!("plugins-safe-updates")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("plugins-hand-title")}</h2>
+                <p class="prose">{move_tr!("plugins-hand-desc")}</p>
+                <Snippet code=PLUGIN_TREE/>
+                <p class="prose">{move_tr!("plugins-hand-replace")}</p>
+                <p class="prose">{move_tr!("plugins-hand-reload")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("plugins-system-title")}</h2>
+                <p class="prose">{move_tr!("plugins-system-desc")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("plugins-write-title")}</h2>
+                <p class="prose">{move_tr!("plugins-write-desc")}</p>
+                <OutLink href="https://github.com/Kopuz-org/kopuz/blob/master/docs/plugins.md">
+                    {move_tr!("plugins-write-link")}
+                </OutLink>
+            </div>
+        </div>
+    }
+}
+
+const CLI_PLAYBACK: &str = r#"kopuzctl status
+kopuzctl search "artist or title" --limit 20
+kopuzctl play TRACK_KEY
+kopuzctl pause
+kopuzctl next
+kopuzctl seek 90
+kopuzctl volume 65
+kopuzctl speed 1.25
+kopuzctl queue --limit 50"#;
+
+const CLI_SOURCES: &str = r#"kopuzctl services jellyfin
+kopuzctl source add jellyfin --name Home --url https://music.example --activate
+kopuzctl source login SOURCE_ID --username alice
+kopuzctl source add folders --name Music --field 'directories=["/home/alice/Music"]'
+kopuzctl source list"#;
+
+const CLI_JOBS: &str = "kopuzctl jobs start scan
+kopuzctl jobs
+kopuzctl --json status";
+
+const CLI_CONNECT: &str = "kopuzctl --socket /path/to/kopuzd.sock status
+kopuzctl --address 127.0.0.1:7770 status";
+
+const CLI_SYSTEMD: &str = "systemctl --user daemon-reload
+systemctl --user enable --now kopuzd.service
+journalctl --user -u kopuzd.service -f";
+
+#[component]
+fn CommandLineGuide() -> impl IntoView {
+    view! {
+        <p class="lede">{move_tr!("cli-subtitle")}</p>
+        <div class="guide-blocks">
+            <div>
+                <h2>{move_tr!("cli-how-title")}</h2>
+                <p class="prose">{move_tr!("cli-how-desc")}</p>
+                <p class="prose guide-aside">{move_tr!("cli-how-versions")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("cli-play-title")}</h2>
+                <Snippet code=CLI_PLAYBACK/>
+                <p class="prose">{move_tr!("cli-play-desc")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("cli-sources-title")}</h2>
+                <p class="prose">{move_tr!("cli-sources-desc")}</p>
+                <Snippet code=CLI_SOURCES/>
+                <p class="prose">{move_tr!("cli-sources-secrets")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("cli-scripts-title")}</h2>
+                <Snippet code=CLI_JOBS/>
+                <p class="prose">{move_tr!("cli-scripts-desc")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("cli-connect-title")}</h2>
+                <p class="prose">{move_tr!("cli-connect-desc")}</p>
+                <Snippet code=CLI_CONNECT/>
+                <p class="prose guide-aside">{move_tr!("cli-connect-tcp")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("cli-systemd-title")}</h2>
+                <p class="prose">{move_tr!("cli-systemd-desc")}</p>
+                <Snippet code=CLI_SYSTEMD/>
+                <p class="prose guide-aside">{move_tr!("cli-systemd-note")}</p>
+            </div>
+            <div>
+                <h2>{move_tr!("cli-api-title")}</h2>
+                <p class="prose">{move_tr!("cli-api-desc")}</p>
+                <OutLink href="https://github.com/Kopuz-org/kopuz/blob/master/docs/api.md">
+                    {move_tr!("cli-api-link")}
                 </OutLink>
             </div>
         </div>

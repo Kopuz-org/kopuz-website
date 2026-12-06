@@ -10,6 +10,10 @@
 
 ## Guides
 
+- [Getting started](https://kopuz.moe/guides/getting-started): pick an app, add music, sources, updates
+- [Themes and colors](https://kopuz.moe/guides/themes): built-in and custom themes, matugen and pywal live colors
+- [Plugins](https://kopuz.moe/guides/plugins): marketplace, sandbox, installing by hand, writing your own
+- [Command line](https://kopuz.moe/guides/command-line): kopuzd and kopuzctl, scripting, systemd
 - [Nextcloud](https://kopuz.moe/guides/nextcloud): connect over WebDAV with an app password
 - [SMB and NAS](https://kopuz.moe/guides/smb): play from an SMB share without mounting it
 - [YouTube Music](https://kopuz.moe/guides/youtube-music): browser sign-in or anonymous mode
