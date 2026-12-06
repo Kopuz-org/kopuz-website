@@ -15,8 +15,11 @@
 - [YouTube Music](https://kopuz.moe/guides/youtube-music): browser sign-in or anonymous mode
 - [Apple Music](https://kopuz.moe/guides/apple-music): sign-in, Widevine on desktop, Android status
 - [SoundCloud](https://kopuz.moe/guides/soundcloud): one-time browser sign-in
-- [Spotify](https://kopuz.moe/guides/spotify): developer app, Client ID, Spotify Connect
+- [Spotify](https://kopuz.moe/guides/spotify): built-in source or Premium plugin, developer app, playback, limits, troubleshooting
 - [Clippsly](https://kopuz.moe/guides/clippsly): app password, locker streaming, uploads
+- [Audio CDs](https://kopuz.moe/guides/audio-cds): play discs, rip to FLAC, MusicBrainz tags
+- [Settings and files](https://kopuz.moe/guides/settings): file locations, settings.toml, drop-ins, env vars, NixOS, hjem
+- [Logs and bug reports](https://kopuz.moe/guides/logs): crash reports, performance traces, verbose logging
 
 ## Source
 

@@ -315,14 +315,6 @@ ytmusic-premium-title = 프리미엄 음질
 ytmusic-premium-desc = Music Premium 계정이 있으면 Kopuz가 자체 YouTube 클라이언트로 더 높은 음질의 스트림을 재생하고 다운로드합니다. 익명 모드에서는 Premium 전용 곡을 재생할 수 없습니다.
 soundcloud-signin-desc = URL, 비밀번호, 토큰이 필요 없습니다. Kopuz가 별도의 브라우저 프로필에서 SoundCloud 로그인 화면을 열며, 소스를 제거하면 그 프로필도 삭제합니다.
 spotify-guide-subtitle = Kopuz는 Spotify의 공식 Web API와 브라우저 재생을 사용합니다. 비밀번호를 보지 않으며 오디오를 중계하지도 않습니다.
-spotify-step-1-title = Spotify 앱 만들기
-spotify-step-1-desc = Spotify 개발자 대시보드에서 앱을 만들고 Web API와 Web Playback SDK를 켭니다. User Management에서 음악을 들을 계정을 모두 추가하세요(Development Mode에서는 최대 5개). 그런 다음 다음 리디렉션 URI를 정확히 그대로 설정하세요:
-spotify-step-2-title = Client ID 추가하기
-spotify-step-2-desc = 설정 → 미디어 서버 → 추가 → Spotify에서 Client ID를 붙여 넣고 접근을 승인하세요. Client Secret은 필요 없습니다. 로그인하는 동안 8898 포트가 비어 있어야 합니다.
-spotify-step-3-title = 재생할 곳 고르기
-spotify-step-3-desc = 앱 내 플레이어 탭을 열어 두거나, 기기 메뉴에서 Spotify Connect 기기를 선택하세요.
-spotify-requirement = 음악을 재생하려면 Spotify Premium이 필요합니다. Chrome, Edge, Brave, Chromium, Vivaldi, Helium을 사용하거나 macOS에서는 Safari를 사용하세요. Firefox에서는 작동하지 않습니다.
-spotify-full-guide = Spotify 설정 및 문제 해결 전체 가이드 읽기
 
 ## Privacy
 privacy-local-title = 하나의 로컬 데이터베이스

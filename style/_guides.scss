@@ -125,6 +125,90 @@
   margin-block-start: 8px;
 }
 
+.guide-step-note {
+  display: block;
+  margin-block-start: 8px;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+.guide-blocks h2 + .guide-steps,
+.guide-blocks h2 + .guide-list {
+  margin-block-start: 12px;
+}
+.guide-blocks .prose + .guide-list {
+  margin-block-start: 12px;
+}
+
+.guide-list {
+  display: grid;
+  gap: 14px;
+  max-width: 62ch;
+  padding-inline-start: 20px;
+}
+.guide-list > li {
+  padding-inline-start: 4px;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.guide-list > li::marker {
+  color: var(--accent);
+}
+.guide-list-plain {
+  gap: 8px;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.guide-list-plain > li {
+  padding-inline-start: 0;
+}
+
+.guide-os {
+  display: inline-block;
+  min-width: 72px;
+  margin-inline-end: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.guide-paths {
+  display: grid;
+  gap: 18px;
+  margin-block-start: 16px;
+  max-width: 72ch;
+}
+.guide-path-row {
+  display: grid;
+  gap: 4px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+}
+.guide-path-row dt {
+  margin-block-end: 2px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.guide-path-row dd {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.guide-path-row code,
+.guide-list-plain code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.guide-after-list {
+  margin-block-start: 16px;
+}
 .guide-after {
   margin-block-start: 26px;
 }

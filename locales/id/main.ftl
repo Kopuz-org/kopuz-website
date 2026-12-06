@@ -316,14 +316,6 @@ ytmusic-premium-title = Kualitas Premium
 ytmusic-premium-desc = Dengan akun Music Premium, Kopuz memutar dan mengunduh stream berkualitas lebih tinggi lewat klien YouTube miliknya sendiri. Mode anonim tidak bisa memutar lagu khusus Premium.
 soundcloud-signin-desc = Kamu tidak memerlukan URL, kata sandi, atau token. Kopuz membuka halaman masuk SoundCloud di profil browser terpisah, dan menghapus profil itu saat kamu menghapus sumbernya.
 spotify-guide-subtitle = Kopuz memakai Web API resmi Spotify dan pemutaran di browser. Kopuz tidak pernah melihat kata sandimu atau meneruskan audionya.
-spotify-step-1-title = Buat aplikasi Spotify
-spotify-step-1-desc = Di dasbor developer Spotify, buat aplikasi lalu aktifkan Web API dan Web Playback SDK. Di User Management, tambahkan setiap akun yang akan mendengarkan (hingga lima di Development Mode). Lalu atur redirect URI berikut persis seperti ini:
-spotify-step-2-title = Tambahkan Client ID
-spotify-step-2-desc = Di Pengaturan → Server media → Tambah → Spotify, tempel Client ID dan setujui akses. Kamu tidak memerlukan Client Secret. Port 8898 harus bebas selama kamu masuk.
-spotify-step-3-title = Pilih tempat memutar
-spotify-step-3-desc = Biarkan tab pemutar di dalam aplikasi tetap terbuka, atau pilih salah satu perangkat Spotify Connect dari menu perangkat.
-spotify-requirement = Kamu memerlukan Spotify Premium untuk memutar musik. Gunakan Chrome, Edge, Brave, Chromium, Vivaldi, Helium, atau Safari di macOS. Firefox tidak berfungsi.
-spotify-full-guide = Baca panduan lengkap penyiapan dan pemecahan masalah Spotify
 
 ## Privacy
 privacy-local-title = Satu database lokal

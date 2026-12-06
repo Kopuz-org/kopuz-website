@@ -242,14 +242,6 @@ soundcloud-signin-desc = Du brauchst weder URL noch Passwort oder Token. Kopuz �
 
 ## Spotify setup
 spotify-guide-subtitle = Kopuz nutzt die offizielle Web API von Spotify und die Wiedergabe im Browser. Es sieht nie dein Passwort und leitet das Audio nicht weiter.
-spotify-step-1-title = Spotify-App erstellen
-spotify-step-1-desc = Erstelle im Entwickler-Dashboard von Spotify eine App und aktiviere Web API und Web Playback SDK. Füge unter User Management jedes Konto hinzu, das zuhören soll (im Development Mode bis zu fünf). Lege dann genau diese Redirect-URI fest:
-spotify-step-2-title = Client ID hinzufügen
-spotify-step-2-desc = Füge in Einstellungen → Medienserver → Hinzufügen → Spotify die Client ID ein und erteile den Zugriff. Ein Client Secret brauchst du nicht. Port 8898 muss während der Anmeldung frei sein.
-spotify-step-3-title = Wiedergabeort wählen
-spotify-step-3-desc = Lass den Player-Tab in der App geöffnet oder wähle im Gerätemenü eines deiner Spotify-Connect-Geräte.
-spotify-requirement = Für die Wiedergabe brauchst du Spotify Premium. Nutze Chrome, Edge, Brave, Chromium, Vivaldi, Helium oder Safari unter macOS. Firefox funktioniert nicht.
-spotify-full-guide = Die vollständige Anleitung zur Spotify-Einrichtung und Fehlerbehebung lesen
 
 ## Privacy and storage
 privacy-local-title = Eine lokale Datenbank

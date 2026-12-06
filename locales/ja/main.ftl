@@ -315,14 +315,6 @@ ytmusic-premium-title = プレミアム音質
 ytmusic-premium-desc = Music Premiumアカウントがあると、Kopuzは独自のYouTubeクライアントで高音質のストリームを再生・ダウンロードします。匿名モードではPremium限定の曲は再生できません。
 soundcloud-signin-desc = URL、パスワード、トークンは不要です。Kopuzは別のブラウザープロファイルでSoundCloudのサインイン画面を開き、ソースを削除するとそのプロファイルも削除します。
 spotify-guide-subtitle = KopuzはSpotifyの公式Web APIとブラウザー再生を使います。パスワードを見ることも、音声を中継することもありません。
-spotify-step-1-title = Spotifyアプリを作成する
-spotify-step-1-desc = Spotifyのデベロッパーダッシュボードでアプリを作成し、Web APIとWeb Playback SDKをオンにします。User Managementで、聴くアカウントをすべて追加します(Development Modeでは最大5つ)。続けて、次のリダイレクトURIを正確に設定します:
-spotify-step-2-title = Client IDを追加する
-spotify-step-2-desc = 設定 → メディアサーバー → 追加 → Spotifyで、Client IDを貼り付けてアクセスを許可します。Client Secretは不要です。サインイン中はポート8898が空いている必要があります。
-spotify-step-3-title = 再生する場所を選ぶ
-spotify-step-3-desc = アプリ内プレーヤーのタブを開いたままにするか、デバイスメニューからSpotify Connectデバイスを選びます。
-spotify-requirement = 音楽の再生にはSpotify Premiumが必要です。Chrome、Edge、Brave、Chromium、Vivaldi、Helium、またはmacOSのSafariを使ってください。Firefoxでは動作しません。
-spotify-full-guide = Spotifyのセットアップとトラブルシューティングの完全ガイドを読む
 
 ## Privacy
 privacy-local-title = ひとつのローカルデータベース

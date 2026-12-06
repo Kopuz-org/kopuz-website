@@ -315,14 +315,6 @@ ytmusic-premium-title = 高级音质
 ytmusic-premium-desc = 使用 Music Premium 账号时，Kopuz 会通过自带的 YouTube 客户端播放和下载更高音质的音频流。匿名模式无法播放 Premium 专属曲目。
 soundcloud-signin-desc = 你不需要 URL、密码或令牌。Kopuz 会在单独的浏览器配置文件中打开 SoundCloud 登录页面，并在你移除来源时删除该配置文件。
 spotify-guide-subtitle = Kopuz 使用 Spotify 官方的 Web API 和浏览器播放。它不会看到你的密码，也不会转发音频。
-spotify-step-1-title = 创建 Spotify 应用
-spotify-step-1-desc = 在 Spotify 开发者控制台中创建应用，并开启 Web API 和 Web Playback SDK。在 User Management 下添加每个要收听的账号（Development Mode 下最多五个）。然后原样设置以下重定向 URI：
-spotify-step-2-title = 添加 Client ID
-spotify-step-2-desc = 在 设置 → 媒体服务器 → 添加 → Spotify 中，粘贴 Client ID 并批准访问。你不需要 Client Secret。登录期间，8898 端口必须空闲。
-spotify-step-3-title = 选择播放位置
-spotify-step-3-desc = 保持应用内播放器标签页打开，或在设备菜单中选择你的某个 Spotify Connect 设备。
-spotify-requirement = 播放音乐需要 Spotify Premium。请使用 Chrome、Edge、Brave、Chromium、Vivaldi、Helium，或在 macOS 上使用 Safari。Firefox 不可用。
-spotify-full-guide = 阅读完整的 Spotify 设置与故障排除指南
 
 ## Privacy
 privacy-local-title = 一个本地数据库

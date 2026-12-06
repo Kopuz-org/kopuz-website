@@ -281,7 +281,7 @@ pub(crate) fn Platforms() -> impl IntoView {
 }
 
 #[component]
-fn Snippet(code: &'static str) -> impl IntoView {
+pub(crate) fn Snippet(code: &'static str) -> impl IntoView {
     view! {
         <div class="snip">
             <pre><code>{code}</code></pre>

@@ -171,14 +171,6 @@ soundcloud-features-desc = Zoeken, MP3- en Go+ AAC/HLS-streams afspelen, geliket
 
 ## Spotify setup
 spotify-guide-subtitle = Kopuz gebruikt de officiële Web API van Spotify en afspelen in de browser. Het ziet nooit je wachtwoord en stuurt de audio niet door.
-spotify-step-1-title = Maak een Spotify-app
-spotify-step-1-desc = Maak in het ontwikkelaarsdashboard van Spotify een app en schakel Web API en Web Playback SDK in. Voeg onder User Management elk account toe dat gaat luisteren (maximaal vijf in Development Mode). Stel daarna precies deze redirect-URI in:
-spotify-step-2-title = Voeg je Client ID toe
-spotify-step-2-desc = Plak in Instellingen → Mediaservers → Toevoegen → Spotify het Client ID en geef toegang. Een Client Secret heb je niet nodig. Poort 8898 moet vrij zijn terwijl je aanmeldt.
-spotify-step-3-title = Kies waar je afspeelt
-spotify-step-3-desc = Houd het tabblad met de speler in de app open, of kies een van je Spotify Connect-apparaten in het apparaatmenu.
-spotify-requirement = Je hebt Spotify Premium nodig om muziek af te spelen. Gebruik Chrome, Edge, Brave, Chromium, Vivaldi, Helium of Safari op macOS. Firefox werkt niet.
-spotify-full-guide = Lees de volledige handleiding voor het instellen van Spotify en het oplossen van problemen
 
 ## Feature guides
 guides-title = Handleidingen
