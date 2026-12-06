@@ -38,16 +38,28 @@ fn has(list: &[SponsorRecord], login: &str) -> bool {
 /// Former monthly sponsors from before the store tracked them separately.
 /// GitHub's public page lumps every past sponsor together, so these can't be
 /// told apart from one-time donors automatically.
-const KNOWN_FORMER_MONTHLY: &[&str] = &[
-    "m110",
-    "ozanshx",
-    "nmariscal86",
-    "SeriousPassenger",
-    "peachey2k2",
-];
+const KNOWN_FORMER_MONTHLY: &[&str] = &["m110", "ozanshx", "nmariscal86", "SeriousPassenger"];
 
-/// Move any known former monthly sponsor out of the one-time list.
+/// One-time donors who once showed up as current on GitHub (GitHub lists
+/// one-time sponsors there for a while), so they must not be treated as
+/// former monthly sponsors.
+const KNOWN_ONE_TIME: &[&str] = &["peachey2k2"];
+
+/// Move any known former monthly sponsor out of the one-time list, and any
+/// known one-time donor out of the past monthly list.
 fn migrate_former_monthly(store: &mut SponsorsStore) {
+    for &login in KNOWN_ONE_TIME {
+        if let Some(pos) = store
+            .past_monthly
+            .iter()
+            .position(|r| r.login.eq_ignore_ascii_case(login))
+        {
+            let record = store.past_monthly.remove(pos);
+            if !has(&store.past, login) {
+                store.past.push(record);
+            }
+        }
+    }
     for &login in KNOWN_FORMER_MONTHLY {
         if has(&store.current, login) {
             continue;
@@ -168,7 +180,17 @@ fn reconcile(
     // they become a past monthly sponsor (not a one-time donor).
     for old in &store.current {
         let still_current = current.iter().any(|l| l.eq_ignore_ascii_case(&old.login));
-        if !still_current && !has(&store.past_monthly, &old.login) {
+        if still_current {
+            continue;
+        }
+        let one_time = KNOWN_ONE_TIME
+            .iter()
+            .any(|l| l.eq_ignore_ascii_case(&old.login));
+        if one_time {
+            if !has(&store.past, &old.login) {
+                store.past.push(old.clone());
+            }
+        } else if !has(&store.past_monthly, &old.login) {
             store.past_monthly.push(old.clone());
         }
     }
@@ -412,11 +434,11 @@ mod sync_tests {
         let mut store = SponsorsStore {
             current: vec![],
             past: vec![rec("m110", 0), rec("arda2k3", 0)],
-            past_monthly: vec![],
+            past_monthly: vec![rec("peachey2k2", 0)],
         };
         migrate_former_monthly(&mut store);
-        assert_eq!(store.past.len(), 1);
-        assert_eq!(store.past[0].login, "arda2k3");
-        assert_eq!(store.past_monthly[0].login, "m110");
+        let names = |l: &[SponsorRecord]| l.iter().map(|r| r.login.clone()).collect::<Vec<_>>();
+        assert_eq!(names(&store.past), vec!["arda2k3", "peachey2k2"]);
+        assert_eq!(names(&store.past_monthly), vec!["m110"]);
     }
 }
