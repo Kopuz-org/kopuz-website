@@ -154,11 +154,6 @@
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
 }
 
-.showcase-caption {
-  font-size: 14px;
-  color: var(--muted);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .showcase-tab:hover {
     color: var(--text);

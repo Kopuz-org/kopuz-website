@@ -77,18 +77,15 @@ enum EditionKind {
 struct Edition {
     id: &'static str,
     title_key: &'static str,
-    desc_key: &'static str,
     kind: EditionKind,
     badge_key: &'static str,
     matchers: &'static [AssetMatcher],
     store: Option<(&'static str, &'static str)>,
-    note_key: Option<&'static str>,
 }
 
 pub(crate) struct Platform {
     pub(crate) id: &'static str,
     pub(crate) name_key: &'static str,
-    pub(crate) note_key: Option<&'static str>,
     editions: &'static [Edition],
 }
 
@@ -96,12 +93,10 @@ pub(crate) const PLATFORMS: &[Platform] = &[
     Platform {
         id: "linux",
         name_key: "platforms-linux",
-        note_key: None,
         editions: &[
             Edition {
                 id: "linux-gpui",
                 title_key: "dl-ed-gpui-title",
-                desc_key: "dl-ed-linux-gpui-desc",
                 kind: EditionKind::Recommended,
                 badge_key: "dl-badge-recommended",
                 matchers: &[
@@ -110,97 +105,79 @@ pub(crate) const PLATFORMS: &[Platform] = &[
                     AssetMatcher::LinuxRpm,
                 ],
                 store: Some(("Flathub", FLATHUB)),
-                note_key: None,
             },
             Edition {
                 id: "linux-qt",
                 title_key: "dl-ed-qt-title",
-                desc_key: "dl-ed-linux-qt-desc",
                 kind: EditionKind::ComingSoon,
                 badge_key: "dl-badge-coming-soon",
                 matchers: &[],
                 store: None,
-                note_key: None,
             },
         ],
     },
     Platform {
         id: "macos",
         name_key: "platforms-macos",
-        note_key: Some("platforms-macos-note"),
         editions: &[
             Edition {
                 id: "macos-gpui",
                 title_key: "dl-ed-gpui-title",
-                desc_key: "dl-ed-macos-gpui-desc",
                 kind: EditionKind::Recommended,
                 badge_key: "dl-badge-recommended",
                 matchers: &[AssetMatcher::MacGpuiDmg],
                 store: None,
-                note_key: Some("dl-ed-macos-gpui-note"),
             },
             Edition {
                 id: "macos-swiftui",
                 title_key: "dl-ed-swiftui-title",
-                desc_key: "dl-ed-macos-swiftui-desc",
                 kind: EditionKind::Nightly,
                 badge_key: "dl-badge-nightly",
                 matchers: &[AssetMatcher::MacSwiftUiNightlyDmg],
                 store: None,
-                note_key: Some("dl-ed-macos-swiftui-note"),
             },
             Edition {
                 id: "macos-qt",
                 title_key: "dl-ed-qt-title",
-                desc_key: "dl-ed-macos-qt-desc",
                 kind: EditionKind::ComingSoon,
                 badge_key: "dl-badge-coming-soon",
                 matchers: &[],
                 store: None,
-                note_key: None,
             },
         ],
     },
     Platform {
         id: "windows",
         name_key: "platforms-windows",
-        note_key: None,
         editions: &[
             Edition {
                 id: "windows-winui",
                 title_key: "dl-ed-winui-title",
-                desc_key: "dl-ed-winui-desc",
                 kind: EditionKind::Recommended,
                 badge_key: "dl-badge-native",
                 matchers: &[AssetMatcher::WinWinUiX64, AssetMatcher::WinWinUiArm64],
                 store: None,
-                note_key: None,
             },
             Edition {
                 id: "windows-gpui",
                 title_key: "dl-ed-gpui-title",
-                desc_key: "dl-ed-windows-gpui-desc",
                 kind: EditionKind::Stable,
                 badge_key: "dl-badge-classic",
                 matchers: &[AssetMatcher::WinGpuiExe, AssetMatcher::WinGpuiMsi],
                 store: None,
-                note_key: None,
             },
         ],
     },
     Platform {
         id: "android",
         name_key: "platforms-android",
-        note_key: Some("platforms-android-note"),
         editions: &[Edition {
             id: "android-compose",
             title_key: "dl-ed-android-title",
-            desc_key: "dl-ed-android-desc",
             kind: EditionKind::Recommended,
             badge_key: "dl-badge-recommended",
             matchers: &[AssetMatcher::AndroidApk],
             store: Some(("Google Play", GOOGLE_PLAY)),
-            note_key: None,
         }],
     },
 ];
@@ -233,20 +210,10 @@ fn label_for(key: &'static str) -> Signal<String> {
         "dl-file-rpm" => move_tr!("dl-file-rpm"),
         "dl-file-apk" => move_tr!("dl-file-apk"),
         "dl-ed-gpui-title" => move_tr!("dl-ed-gpui-title"),
-        "dl-ed-linux-gpui-desc" => move_tr!("dl-ed-linux-gpui-desc"),
-        "dl-ed-macos-gpui-desc" => move_tr!("dl-ed-macos-gpui-desc"),
-        "dl-ed-macos-gpui-note" => move_tr!("dl-ed-macos-gpui-note"),
-        "dl-ed-windows-gpui-desc" => move_tr!("dl-ed-windows-gpui-desc"),
         "dl-ed-winui-title" => move_tr!("dl-ed-winui-title"),
-        "dl-ed-winui-desc" => move_tr!("dl-ed-winui-desc"),
         "dl-ed-swiftui-title" => move_tr!("dl-ed-swiftui-title"),
-        "dl-ed-macos-swiftui-desc" => move_tr!("dl-ed-macos-swiftui-desc"),
-        "dl-ed-macos-swiftui-note" => move_tr!("dl-ed-macos-swiftui-note"),
         "dl-ed-qt-title" => move_tr!("dl-ed-qt-title"),
-        "dl-ed-linux-qt-desc" => move_tr!("dl-ed-linux-qt-desc"),
-        "dl-ed-macos-qt-desc" => move_tr!("dl-ed-macos-qt-desc"),
         "dl-ed-android-title" => move_tr!("dl-ed-android-title"),
-        "dl-ed-android-desc" => move_tr!("dl-ed-android-desc"),
         "dl-badge-recommended" => move_tr!("dl-badge-recommended"),
         "dl-badge-native" => move_tr!("dl-badge-native"),
         "dl-badge-classic" => move_tr!("dl-badge-classic"),
@@ -259,8 +226,6 @@ fn label_for(key: &'static str) -> Signal<String> {
 /// The hero's download button opens this instead of leaving the page.
 #[component]
 pub(crate) fn DownloadDialog() -> impl IntoView {
-    let release = use_latest_release();
-
     view! {
         <dialog class="dl-dialog" aria-labelledby="dl-dialog-title" tabindex="-1" data-download-dialog>
             <div class="dl-dialog-head">
@@ -274,19 +239,6 @@ pub(crate) fn DownloadDialog() -> impl IntoView {
                     <Icon name="x" size=16/>
                 </button>
             </div>
-            <Transition fallback=|| ()>
-                {move || {
-                    release
-                        .get()
-                        .map(|release| release.tag_name)
-                        .filter(|version| !version.is_empty())
-                        .map(|version| view! {
-                            <p class="dl-dialog-status">
-                                {move_tr!("dl-dialog-ready", { "version" => version.clone() })}
-                            </p>
-                        })
-                }}
-            </Transition>
             <Installers group="dl-os-dialog"/>
             <a class="text-link dl-dialog-release" href=RELEASES target="_blank" rel="noopener noreferrer">
                 {move_tr!("dl-dialog-release")}
@@ -310,21 +262,16 @@ pub(crate) fn Installers(group: &'static str) -> impl IntoView {
                 group
                 stable_assets=Vec::new()
                 nightly_assets=Vec::new()
-                nightly_tag=String::new()
             />
         }>
             {move || {
                 let stable_assets = release.get().map(|r| r.assets).unwrap_or_default();
-                let (nightly_assets, nightly_tag) = nightly
-                    .get()
-                    .map(|r| (r.assets, r.tag_name))
-                    .unwrap_or_default();
+                let nightly_assets = nightly.get().map(|r| r.assets).unwrap_or_default();
                 view! {
                     <InstallerTabs
                         group
                         stable_assets=stable_assets
                         nightly_assets=nightly_assets
-                        nightly_tag=nightly_tag
                     />
                 }
             }}
@@ -337,7 +284,6 @@ fn InstallerTabs(
     group: &'static str,
     stable_assets: Vec<ReleaseAsset>,
     nightly_assets: Vec<ReleaseAsset>,
-    nightly_tag: String,
 ) -> impl IntoView {
     view! {
         <div class="dl-picker" data-os-picker>
@@ -346,17 +292,13 @@ fn InstallerTabs(
                     <label class="dl-tab" data-os-tab=id>
                         <input type="radio" name=group value=id checked=id == ORDER[0]/>
                         <span>{platform_text(platform(id).name_key)}</span>
-                        <span class="dl-this">{move_tr!("dl-this-device")}</span>
                     </label>
                 }).collect_view()}
             </div>
             {ORDER.into_iter().map(|id| {
                 let entry = platform(id);
-                let note = entry.note_key.map(platform_text);
-                let nightly_tag = nightly_tag.clone();
                 view! {
                     <div class="dl-panel" data-os=id>
-                        {note.map(|note| view! { <p class="dl-note"><span>{note}</span></p> })}
                         <div class="dl-editions">
                             {entry.editions.iter().map(|edition| {
                                 let is_nightly = edition.kind == EditionKind::Nightly;
@@ -467,27 +409,13 @@ fn InstallerTabs(
                                     EditionKind::Nightly => "dl-badge dl-badge-nightly",
                                     EditionKind::ComingSoon => "dl-badge dl-badge-soon",
                                 };
-                                let tag_badge = (is_nightly && !nightly_tag.is_empty())
-                                    .then(|| nightly_tag.clone());
                                 let has_extra = !extra_links.is_empty();
 
                                 view! {
                                     <article class=row_class data-edition=edition.id>
-                                        <div class="dl-edition-info">
-                                            <div class="dl-edition-head">
-                                                <h3 class="dl-edition-title">{label_for(edition.title_key)}</h3>
-                                                <span class=badge_class>{label_for(edition.badge_key)}</span>
-                                            </div>
-                                            <p class="dl-edition-desc">{label_for(edition.desc_key)}</p>
-                                            {edition.note_key.map(|key| view! {
-                                                <p class="dl-edition-note">
-                                                    {label_for(key)}
-                                                    {tag_badge.map(|tag| view! {
-                                                        " "
-                                                        <code class="dl-tag">{tag}</code>
-                                                    })}
-                                                </p>
-                                            })}
+                                        <div class="dl-edition-head">
+                                            <h3 class="dl-edition-title">{label_for(edition.title_key)}</h3>
+                                            <span class=badge_class>{label_for(edition.badge_key)}</span>
                                         </div>
                                         {(!is_soon).then(|| view! {
                                             <div class="dl-edition-actions">
@@ -504,7 +432,6 @@ fn InstallerTabs(
                     </div>
                 }
             }).collect_view()}
-            <p class="dl-shared-note">{move_tr!("dl-shared-engine-note")}</p>
         </div>
     }
 }
@@ -530,31 +457,10 @@ pub(crate) fn platform_text(key: &'static str) -> Signal<String> {
 
 #[component]
 pub(crate) fn Platforms() -> impl IntoView {
-    let release = use_latest_release();
-    let release_label = move_tr!("hero-release");
-    let release_line = move || {
-        let version = release
-            .get()
-            .map(|release| release.version().to_string())
-            .unwrap_or_default();
-        if version.is_empty() {
-            String::new()
-        } else {
-            format!("{} v{version}", release_label.get())
-        }
-    };
-
     view! {
         <section class="sec dl-head" id="downloads" data-title=move_tr!("chapter-download")>
             <div class="wrap">
                 <h1>{move_tr!("platforms-title")}</h1>
-                <Transition fallback=|| ()>
-                    {move || {
-                        let line = release_line();
-                        (!line.is_empty())
-                            .then(|| view! { <p class="dl-version tabular">{line}</p> })
-                    }}
-                </Transition>
                 <Installers group="dl-os"/>
             </div>
         </section>

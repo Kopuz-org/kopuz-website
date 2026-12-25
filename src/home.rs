@@ -99,7 +99,6 @@ struct ViewShot {
     height: u32,
     tab_key: &'static str,
     badge_key: Option<&'static str>,
-    caption_key: &'static str,
 }
 
 const SHOWCASE: &[ViewShot] = &[
@@ -110,7 +109,6 @@ const SHOWCASE: &[ViewShot] = &[
         height: 1091,
         tab_key: "showcase-tab-gpui",
         badge_key: None,
-        caption_key: "showcase-cap-gpui",
     },
     ViewShot {
         id: "winui",
@@ -119,7 +117,6 @@ const SHOWCASE: &[ViewShot] = &[
         height: 1079,
         tab_key: "showcase-tab-winui",
         badge_key: None,
-        caption_key: "showcase-cap-winui",
     },
     ViewShot {
         id: "swiftui",
@@ -128,7 +125,6 @@ const SHOWCASE: &[ViewShot] = &[
         height: 1258,
         tab_key: "showcase-tab-swiftui",
         badge_key: Some("dl-badge-nightly"),
-        caption_key: "showcase-cap-swiftui",
     },
     ViewShot {
         id: "qt",
@@ -137,7 +133,6 @@ const SHOWCASE: &[ViewShot] = &[
         height: 1256,
         tab_key: "showcase-tab-qt",
         badge_key: Some("dl-badge-coming-soon"),
-        caption_key: "showcase-cap-qt",
     },
 ];
 
@@ -147,10 +142,6 @@ fn showcase_text(key: &'static str) -> Signal<String> {
         "showcase-tab-winui" => move_tr!("showcase-tab-winui"),
         "showcase-tab-swiftui" => move_tr!("showcase-tab-swiftui"),
         "showcase-tab-qt" => move_tr!("showcase-tab-qt"),
-        "showcase-cap-gpui" => move_tr!("showcase-cap-gpui"),
-        "showcase-cap-winui" => move_tr!("showcase-cap-winui"),
-        "showcase-cap-swiftui" => move_tr!("showcase-cap-swiftui"),
-        "showcase-cap-qt" => move_tr!("showcase-cap-qt"),
         "dl-badge-nightly" => move_tr!("dl-badge-nightly"),
         "dl-badge-coming-soon" => move_tr!("dl-badge-coming-soon"),
         _ => Signal::derive(String::new),
@@ -275,9 +266,6 @@ fn Hero() -> impl IntoView {
                                                 decoding="async"
                                             />
                                         </a>
-                                        <figcaption class="showcase-caption">
-                                            {showcase_text(shot.caption_key)}
-                                        </figcaption>
                                     </figure>
                                 }
                             }).collect_view()}

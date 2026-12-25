@@ -2,15 +2,7 @@
    manager grid, and concise requirements list. */
 
 .dl-head h1 {
-  margin-block-end: 6px;
-}
-.dl-head .dl-version {
-  margin-block-end: 24px;
-}
-.dl-version {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--muted);
+  margin-block-end: 20px;
 }
 
 /* ── platform picker ── */
@@ -61,34 +53,16 @@
   outline-offset: -2px;
 }
 
-.dl-this {
-  display: none;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--accent);
-}
-html[data-os="linux"] .dl-tab[data-os-tab="linux"] .dl-this,
-html[data-os="macos"] .dl-tab[data-os-tab="macos"] .dl-this,
-html[data-os="windows"] .dl-tab[data-os-tab="windows"] .dl-this,
-html[data-os="android"] .dl-tab[data-os-tab="android"] .dl-this {
-  display: inline;
-}
-
 /* The checked radio picks the panel, so the tabs work before hydration. */
 .dl-panel {
   display: none;
   flex-direction: column;
-  gap: 8px;
 }
 .dl-picker:has(input[value="linux"]:checked) .dl-panel[data-os="linux"],
 .dl-picker:has(input[value="macos"]:checked) .dl-panel[data-os="macos"],
 .dl-picker:has(input[value="windows"]:checked) .dl-panel[data-os="windows"],
 .dl-picker:has(input[value="android"]:checked) .dl-panel[data-os="android"] {
   display: flex;
-}
-.dl-note {
-  font-size: 13px;
-  color: var(--faint);
 }
 
 /* ── frontend edition rows ── */
@@ -103,24 +77,19 @@ html[data-os="android"] .dl-tab[data-os-tab="android"] .dl-this {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px 28px;
-  padding-block: 16px;
+  padding-block: 14px;
   border-block-end: 1px solid var(--line);
 }
 .dl-edition-soon {
   opacity: 0.68;
 }
 
-.dl-edition-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
 .dl-edition-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 .dl-edition-title {
   margin: 0;
@@ -155,23 +124,6 @@ html[data-os="android"] .dl-tab[data-os-tab="android"] .dl-this {
   color: var(--faint);
 }
 
-.dl-edition-desc {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.dl-edition-note {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  color: var(--faint);
-}
-.dl-tag {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
 .dl-edition-actions {
   display: flex;
   flex-direction: column;
@@ -203,12 +155,6 @@ html[data-os="android"] .dl-tab[data-os-tab="android"] .dl-this {
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
   transition: color 120ms var(--ease), text-decoration-color 120ms var(--ease);
-}
-
-.dl-shared-note {
-  margin: 0;
-  font-size: 13px;
-  color: var(--faint);
 }
 
 @media (max-width: 679px) {
