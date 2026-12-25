@@ -29,10 +29,10 @@ body {
 }
 
 :root[data-theme="dark"] body {
-  background-color: #170e0e;
+  background-color: #111111;
 }
 :root[data-theme="light"] body {
-  background-color: #f4f0e8;
+  background-color: #faf8f5;
 }
 
 .site {
@@ -86,27 +86,28 @@ h2,
 h3,
 h4 {
   font-family: var(--sans);
-  font-weight: 650;
+  font-weight: 600;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 h1 {
-  font-size: clamp(40px, 5.6vw, 76px);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
 }
 
 h2 {
-  font-size: clamp(30px, 3.6vw, 48px);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
 }
 
 h3 {
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -201,10 +202,10 @@ pre code {
 }
 
 .sec {
-  padding-block: clamp(48px, 7vw, 88px);
+  padding-block: clamp(36px, 5vw, 56px);
 }
 .sec + .sec {
-  padding-block-start: 0;
+  border-block-start: 1px solid var(--line);
 }
 .sec-head {
   margin-block-end: 28px;
@@ -234,20 +235,20 @@ pre code {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 44px;
-  padding-inline: 20px;
+  height: 40px;
+  padding-inline: 18px;
   border: 1px solid transparent;
-  border-radius: var(--pill);
+  border-radius: var(--r-md);
   font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 550;
   line-height: 1;
   white-space: nowrap;
   transition:
-    transform 160ms var(--ease),
-    background-color 160ms var(--ease),
-    border-color 160ms var(--ease),
-    color 160ms var(--ease);
+    transform 140ms var(--ease),
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    color 140ms var(--ease);
 }
 .btn:active {
   transform: scale(0.97);

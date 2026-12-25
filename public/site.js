@@ -95,82 +95,6 @@
     }
   }
 
-  // A spectrum of thin bars rising from behind the hero screenshot, moving
-  // like a visualizer. Under reduced motion it draws one still frame.
-  var spectrum = null;
-
-  function startSpectrum() {
-    var canvas = document.querySelector("[data-spectrum]");
-    if (!canvas || (spectrum && spectrum.canvas === canvas)) return;
-    var ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    var still = !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var state = { canvas: canvas, visible: true, w: 0, h: 0, fill: null };
-    spectrum = state;
-    var PITCH = 7;
-    var BAR = 2;
-
-    function size() {
-      var ratio = Math.min(window.devicePixelRatio || 1, 2);
-      state.w = canvas.clientWidth;
-      state.h = canvas.clientHeight;
-      canvas.width = Math.round(state.w * ratio);
-      canvas.height = Math.round(state.h * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      // Brightest at the edge the bars stand on, gone at their tips.
-      var color = getComputedStyle(canvas).color;
-      state.fill = ctx.createLinearGradient(0, state.h, 0, 0);
-      state.fill.addColorStop(0, color);
-      state.fill.addColorStop(1, "transparent");
-      if (still) draw(2);
-    }
-
-    function draw(t) {
-      var count = Math.floor(state.w / PITCH);
-      var offset = (state.w - count * PITCH) / 2;
-      ctx.clearRect(0, 0, state.w, state.h);
-      ctx.fillStyle = state.fill;
-      for (var i = 0; i < count; i += 1) {
-        // Three drifting waves stand in for a signal; the bell keeps the
-        // tall bars in the middle and lets the ends die out.
-        var level =
-          0.5 +
-          0.25 * Math.sin(i * 0.21 + t * 0.9) +
-          0.15 * Math.sin(i * 0.53 - t * 1.4) +
-          0.1 * Math.sin(i * 1.37 + t * 2.1);
-        var bell = Math.sin((Math.PI * (i + 0.5)) / count);
-        var height = state.h * bell * bell * (0.12 + 0.88 * level * level);
-        ctx.globalAlpha = 0.35 + 0.65 * level;
-        ctx.fillRect(offset + i * PITCH, state.h - height, BAR, height);
-      }
-    }
-
-    function frame(now) {
-      if (spectrum !== state || !canvas.isConnected) {
-        if (spectrum === state) spectrum = null;
-        return;
-      }
-      window.requestAnimationFrame(frame);
-      if (state.visible) draw(now / 1000);
-    }
-
-    size();
-    window.addEventListener("resize", size, { passive: true });
-    // The bar colour follows the theme toggle.
-    new MutationObserver(size).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    if (still) return;
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        state.visible = entries[0].isIntersecting;
-      }).observe(canvas);
-    }
-    window.requestAnimationFrame(frame);
-  }
-
   // Leptos re-creates a picker when the release arrives, so each new one is
   // set to the visitor's platform once and then left to the visitor.
   function pickPlatform() {
@@ -187,7 +111,6 @@
     pickPlatform();
     revealFrames();
     spyJump();
-    startSpectrum();
   }
 
   document.addEventListener("click", function (event) {

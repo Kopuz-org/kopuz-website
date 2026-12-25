@@ -40,10 +40,10 @@ pub const THEME_BOOT_SCRIPT: &str = r##"
     root.dataset.theme = theme;
     root.style.colorScheme = theme === "dark" ? "dark" : "light";
     root.style.backgroundColor = theme === "dark"
-        ? "#170e0e"
+        ? "#111111"
         : theme === "moe"
             ? "#ffbfe6"
-            : "#f4f0e8";
+            : "#faf8f5";
 
     const ua = `${navigator.userAgent} ${navigator.platform || ""}`.toLowerCase();
     const os = ua.includes("android") ? "android"
@@ -63,29 +63,29 @@ pub const THEME_BOOT_SCRIPT: &str = r##"
 pub const SIMPLE_CSS: &str = r##"
 :root {
   color-scheme: light;
-  --ground: #f4f0e8;
-  --text: #1b1513;
-  --muted: #5e554e;
-  --line: rgba(26, 23, 18, 0.18);
-  --code: #faf8f8;
+  --ground: #faf8f5;
+  --text: #161514;
+  --muted: #5c5852;
+  --line: rgba(20, 19, 18, 0.14);
+  --code: #f2efe9;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ground: #170e0e;
-    --text: #f4efe9;
-    --muted: #a8a09a;
-    --line: rgba(241, 233, 210, 0.18);
-    --code: #201515;
+    --ground: #111111;
+    --text: #ededeb;
+    --muted: #9a9893;
+    --line: rgba(255, 255, 255, 0.14);
+    --code: #181818;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #170e0e;
-  --text: #f4efe9;
-  --muted: #a8a09a;
-  --line: rgba(241, 233, 210, 0.18);
-  --code: #201515;
+  --ground: #111111;
+  --text: #ededeb;
+  --muted: #9a9893;
+  --line: rgba(255, 255, 255, 0.14);
+  --code: #181818;
 }
 * {
   position: static;
@@ -153,9 +153,9 @@ fn browser_document() -> Option<web_sys::HtmlDocument> {
 
 fn apply_document_theme(theme: &str) {
     let (color_scheme, background) = match theme {
-        "dark" => ("dark", "#170e0e"),
+        "dark" => ("dark", "#111111"),
         "moe" => ("light", "#ffbfe6"),
-        _ => ("light", "#f4f0e8"),
+        _ => ("light", "#faf8f5"),
     };
 
     if let Some(root) = browser_document().and_then(|document| document.document_element()) {
@@ -351,9 +351,9 @@ pub(crate) fn ThemeColorMeta() -> impl IntoView {
             content=move || if theme.moe {
                 "#ffbfe6"
             } else if theme.dark.get() {
-                "#170e0e"
+                "#111111"
             } else {
-                "#f4f0e8"
+                "#faf8f5"
             }
         />
     }

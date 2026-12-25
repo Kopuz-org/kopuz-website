@@ -223,12 +223,12 @@ test.describe("site themes", () => {
       await page.locator("body").evaluate((element) => {
         return getComputedStyle(element).backgroundColor;
       }),
-    ).toBe("rgb(23, 14, 14)");
+    ).toBe("rgb(17, 17, 17)");
     expect(
       await page.locator(".site").evaluate((element) => {
         return getComputedStyle(element).color;
       }),
-    ).toBe("rgb(244, 239, 233)");
+    ).toBe("rgb(237, 237, 235)");
   });
 
   test("migrates the previous theme cookie", async ({ context, page }) => {

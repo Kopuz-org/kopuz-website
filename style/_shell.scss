@@ -6,7 +6,8 @@
   z-index: 40;
   height: var(--nav-h);
   background: var(--nav-bg);
-  backdrop-filter: blur(18px) saturate(140%);
+  border-block-end: 1px solid var(--line);
+  backdrop-filter: blur(12px);
 }
 
 .nav-inner {
@@ -44,13 +45,13 @@
 .nav-util {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding-inline: 12px;
-  border-radius: var(--pill);
+  min-height: 36px;
+  padding-inline: 11px;
+  border-radius: var(--r-sm);
 }
 .nav-link {
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--muted);
   transition:

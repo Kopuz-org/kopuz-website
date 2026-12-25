@@ -1,23 +1,15 @@
-/* Download page: the header action, the platform picker, the install snippets
-   and the requirements list. */
+/* Download page: clean underline OS tabs, tight edition rows, compact package
+   manager grid, and concise requirements list. */
 
 .dl-head h1 {
-  margin-block-end: 10px;
+  margin-block-end: 6px;
 }
 .dl-head .dl-version {
-  margin-block-end: 32px;
-}
-
-.dl-action {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-block-end: 40px;
+  margin-block-end: 24px;
 }
 .dl-version {
-  font-family: var(--sans);
-  font-size: 15px;
+  font-family: var(--mono);
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -26,33 +18,32 @@
 .dl-picker {
   display: flex;
   flex-direction: column;
-  align-items: start;
-  gap: 28px;
+  align-items: stretch;
+  gap: 16px;
+  max-width: 780px;
 }
 .dl-tabs {
   display: flex;
-  max-width: 100%;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--pill);
-  background: var(--surface);
+  gap: 4px;
+  border-block-end: 1px solid var(--line);
   overflow-x: auto;
+  max-width: 100%;
 }
 .dl-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding-inline: 16px;
-  border-radius: var(--pill);
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 14px;
   font-size: 14.5px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color 160ms var(--ease),
-    color 160ms var(--ease);
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  transition: color 120ms var(--ease), border-color 120ms var(--ease);
 }
 .dl-tab input {
   position: absolute;
@@ -62,20 +53,32 @@
   cursor: pointer;
 }
 .dl-tab:has(input:checked) {
-  background: var(--raised);
   color: var(--text);
+  border-block-end-color: var(--accent);
 }
 .dl-tab:has(input:focus-visible) {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+.dl-this {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+html[data-os="linux"] .dl-tab[data-os-tab="linux"] .dl-this,
+html[data-os="macos"] .dl-tab[data-os-tab="macos"] .dl-this,
+html[data-os="windows"] .dl-tab[data-os-tab="windows"] .dl-this,
+html[data-os="android"] .dl-tab[data-os-tab="android"] .dl-this {
+  display: inline;
 }
 
 /* The checked radio picks the panel, so the tabs work before hydration. */
 .dl-panel {
   display: none;
   flex-direction: column;
-  align-items: start;
-  gap: 14px;
+  gap: 8px;
 }
 .dl-picker:has(input[value="linux"]:checked) .dl-panel[data-os="linux"],
 .dl-picker:has(input[value="macos"]:checked) .dl-panel[data-os="macos"],
@@ -83,49 +86,142 @@
 .dl-picker:has(input[value="android"]:checked) .dl-panel[data-os="android"] {
   display: flex;
 }
-.dl-main {
-  height: 52px;
-  padding-inline: 28px;
-  font-size: 16.5px;
-}
 .dl-note {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+/* ── frontend edition rows ── */
+
+.dl-editions {
   display: flex;
+  flex-direction: column;
+}
+
+.dl-edition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 28px;
+  padding-block: 16px;
+  border-block-end: 1px solid var(--line);
+}
+.dl-edition-soon {
+  opacity: 0.68;
+}
+
+.dl-edition-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.dl-edition-head {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 4px 0;
+  gap: 8px;
+}
+.dl-edition-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dl-badge-rec {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+.dl-badge-nightly {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+.dl-badge-soon {
+  border-style: dashed;
+  color: var(--faint);
+}
+
+.dl-edition-desc {
+  margin: 0;
   font-size: 14px;
+  line-height: 1.45;
   color: var(--muted);
 }
-.dl-note span + span::before {
-  content: "·";
-  margin-inline: 8px;
+.dl-edition-note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--faint);
 }
+.dl-tag {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.dl-edition-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 6px;
+}
+.dl-ed-btn {
+  min-height: 38px;
+  padding-inline: 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .dl-more {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  justify-content: end;
+  gap: 4px 14px;
 }
 .dl-alt {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 32px;
-  font-size: 14.5px;
-  color: color-mix(in srgb, var(--text) 86%, var(--ground));
+  gap: 4px;
+  min-height: 26px;
+  font-size: 13px;
+  color: var(--muted);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
-  text-underline-offset: 4px;
-  transition: text-decoration-color 120ms var(--ease);
+  text-underline-offset: 3px;
+  transition: color 120ms var(--ease), text-decoration-color 120ms var(--ease);
 }
-.dl-legacy summary {
-  width: fit-content;
-  min-height: 32px;
-  font-size: 14.5px;
-  color: var(--muted);
-  cursor: pointer;
+
+.dl-shared-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--faint);
 }
-.dl-legacy .dl-more {
-  margin-block-start: 6px;
+
+@media (max-width: 679px) {
+  .dl-edition {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .dl-edition-actions {
+    align-items: start;
+  }
+  .dl-more {
+    justify-content: start;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -133,24 +229,24 @@
     color: var(--text);
   }
   .dl-alt:hover {
+    color: var(--text);
     text-decoration-color: var(--accent);
   }
 }
 
 /* ── download dialog ── */
 
-/* Centred, so it scales from the middle. Closing is quicker than opening. */
 .dl-dialog {
   margin: auto;
-  width: min(520px, calc(100vw - 32px));
+  width: min(640px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
-  padding: clamp(20px, 3vw, 32px);
+  padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-xl);
   background: var(--ground);
   color: var(--text);
-  /* Opened from the centred hero, whose alignment it would inherit. */
   text-align: start;
+  overflow-y: auto;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
   opacity: 0;
   scale: 0.97;
@@ -163,14 +259,14 @@
 .dl-dialog[open] {
   opacity: 1;
   scale: 1;
-  transition-duration: 220ms;
+  transition-duration: 200ms;
   @starting-style {
     opacity: 0;
     scale: 0.97;
   }
 }
 .dl-dialog::backdrop {
-  background: rgba(10, 9, 8, 0.6);
+  background: rgba(0, 0, 0, 0.6);
   opacity: 0;
   transition:
     opacity 150ms var(--ease),
@@ -199,116 +295,96 @@
   gap: 16px;
 }
 .dl-dialog-head h2 {
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: clamp(20px, 2.2vw, 24px);
 }
 .dl-dialog-status {
-  margin-block: 6px 24px;
-  font-family: var(--sans);
-  font-size: 15px;
+  margin-block: 4px 16px;
+  font-size: 14px;
   color: var(--muted);
+}
+.dl-dialog .dl-edition {
+  padding-block: 14px;
 }
 .dl-dialog-release {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-block-start: 24px;
-}
-
-/* ── install methods ── */
-
-.install-sec h2,
-.req-sec h2 {
-  margin-block-end: 24px;
-}
-
-.install-list {
-  display: flex;
-  flex-direction: column;
-}
-.install-block {
-  padding-block: 26px;
-}
-.install-block + .install-block {
-  border-block-start: 1px solid var(--line);
-}
-/* Name on the left, steps on the right, the same ruled rows as /features. */
-@media (min-width: 900px) {
-  .install-block {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    column-gap: 40px;
-    align-items: start;
-  }
-  .install-block > h3 {
-    grid-row: 1 / span 10;
-  }
-  .install-block > :not(h3) {
-    grid-column: 2;
-  }
-}
-.install-block h3 {
-  margin-block-end: 6px;
-}
-.install-block .prose {
-  font-size: 15px;
-}
-.snip + .prose {
   margin-block-start: 16px;
 }
-.install-block .text-link {
-  margin-block-start: 12px;
+
+/* ── compact package manager grid ── */
+
+.install-sec h2 {
+  margin-block-end: 18px;
+}
+.install-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+}
+.install-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.install-card h3 {
+  font-size: 14.5px;
+  font-weight: 600;
 }
 .install-note {
-  margin-block-start: 12px;
-  font-family: var(--sans);
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 62ch;
-  text-wrap: pretty;
+  margin-block-start: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+.install-source-line {
+  margin-block-start: 20px;
 }
 
-/* Shell commands read left to right in every locale, so the snippet opts out
-   of the page direction and the copy button stays at the code's end corner. */
+@media (max-width: 759px) {
+  .install-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .snip {
   direction: ltr;
   position: relative;
-  margin-block-start: 10px;
 }
 .snip pre {
   margin: 0;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--raised);
-  padding: 12px 14px;
-  padding-inline-end: 76px;
-  font-size: 13px;
-  line-height: 1.7;
+  background: var(--surface);
+  padding: 10px 12px;
+  padding-inline-end: 72px;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--text);
   overflow-x: auto;
 }
 .snip-copy {
   position: absolute;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
   height: 26px;
   padding-inline: 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
-  background: var(--raised);
+  background: var(--ground);
   font-family: var(--sans);
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
   transition:
-    transform 160ms var(--ease),
-    border-color 160ms var(--ease),
-    color 160ms var(--ease);
+    transform 140ms var(--ease),
+    border-color 140ms var(--ease),
+    color 140ms var(--ease);
 }
 .snip-copy:active {
   transform: scale(0.96);
 }
-
 @media (hover: hover) and (pointer: fine) {
   .snip-copy:hover {
     border-color: var(--accent);
@@ -316,29 +392,42 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snip-copy {
-    transition: none;
-  }
+/* ── concise requirements table ── */
+
+.req-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 16px;
 }
-
-/* ── requirements ── */
-
 .req-list {
-  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  border-block-start: 1px solid var(--line);
 }
-.req-list li {
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 62ch;
-  text-wrap: pretty;
+.req-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: baseline;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
 }
-.req-list strong {
+.req-row dt {
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
-  font-weight: 500;
+}
+.req-row dd {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 66ch;
+}
+@media (max-width: 679px) {
+  .req-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 3px;
+  }
 }

@@ -5,7 +5,7 @@ use leptos_meta::{Link, Meta, Title};
 
 use crate::shell::{internal_href, provide_site_theme, simple_mode, Footer, Nav, ThemeColorMeta};
 
-const LAST_UPDATED: &str = "23 August 2026";
+const LAST_UPDATED: &str = "25 December 2026";
 
 /// The privacy policy for both the Kopuz app and this website.
 ///
@@ -49,11 +49,13 @@ pub fn PrivacyPage(i18n: I18n) -> impl IntoView {
 
                     <h2>"The short version"</h2>
                     <p>
-                        "Kopuz runs on your computer or phone. The app has no Kopuz account system, and the project does not operate an app backend. "
-                        "It sends no analytics, telemetry, ads, or automatic crash reports. Library data, listening history, and credentials are stored on your device."
+                        "Kopuz runs locally on your computer or phone. You do not need a Kopuz account to use it. "
+                        "It sends no analytics, ads, or automatic crash reports. Library data, listening history, and credentials are stored on your device."
                     </p>
                     <p>
-                        "Kopuz connects directly to the services described below, including GitHub for update checks. These requests do not pass through a Kopuz server."
+                        "If you choose to sign in to the optional Kopuz Account sync service (" <code>"public-sync.kopuz.moe"</code> "), your synced data is encrypted with your own recovery key before leaving your device. "
+                        "Optional diagnostic log collection is off by default and scrubs credentials, emails, home paths, and private LAN IPs before upload. "
+                        "All other connections go directly to the music services you configure and GitHub for update checks."
                     </p>
                     <h2>"Who is responsible"</h2>
                     <p>
@@ -158,8 +160,9 @@ pub fn PrivacyPage(i18n: I18n) -> impl IntoView {
 
                     <h2>"3. What the Kopuz project receives"</h2>
                     <p>
-                        "The app does not report to a Kopuz service. The project can access public download counts from GitHub and package repositories, "
-                        "plus anything you submit to an issue, pull request, or the Discord server."
+                        "By default, the app does not report to a Kopuz service. If you opt in to Kopuz Account sync, the central sync server stores only your account credentials and end-to-end encrypted sync payloads (it never hosts or streams audio). "
+                        "If you turn on diagnostic log collection in Settings, scrubbed warning, error, and crash logs are uploaded to the configured collector endpoint. "
+                        "The project can also see public download counts from GitHub and package repositories, plus anything you submit to an issue, pull request, or Discord."
                     </p>
 
                     <h2>"4. Logs and crash reports"</h2>
@@ -182,8 +185,7 @@ pub fn PrivacyPage(i18n: I18n) -> impl IntoView {
                             <strong>"Server logs"</strong>": the web server processes the usual request data, including your IP address, in order to serve the page and keep the site running. It is not used to build a profile of you."
                         </li>
                         <li>
-                            <strong>"Third party assets"</strong>": icons load from cdnjs, fonts from Google Fonts, and sponsor avatars from GitHub. Those hosts see your IP address and user agent when your browser fetches the file, "
-                            "under their own privacy policies."
+                            <strong>"Third party assets"</strong>": fonts and icons are served directly from kopuz.moe. Sponsor avatars load from GitHub, which sees your IP address and user agent when your browser fetches them under GitHub's privacy policy."
                         </li>
                         <li>
                             <strong>"Sponsors"</strong>": public GitHub sponsors appear on this site. Private sponsors do not."

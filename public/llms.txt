@@ -1,11 +1,20 @@
 # Kopuz
 
-> Kopuz is a free, open-source music player for Windows, macOS, Linux, and Android. It puts local files, SMB shares on a NAS, self-hosted servers (Jellyfin, Navidrome and other Subsonic servers, Nextcloud), Clippsly, and streaming services (YouTube Music, Apple Music, SoundCloud, Spotify) in one library. It's licensed under the EUPL 1.2.
+> Kopuz is a free, open-source music player for Windows, macOS, Linux, and Android. It puts local files, audio CDs, SMB shares on a NAS, self-hosted servers (Jellyfin, Navidrome and other Subsonic servers, Nextcloud), Clippsly, and streaming services (YouTube Music, Apple Music, SoundCloud, Spotify) in one library. It's licensed under the EUPL 1.2.
+
+## Frontends (all backed by `kopuzd`)
+
+- **GPUI** (Linux, macOS Apple silicon, Windows) — fast GPU-rendered cross-platform player
+- **WinUI 3** (Windows x64 & ARM64) — native Windows 10/11 desktop app
+- **SwiftUI** (macOS Apple silicon, Nightly) — native macOS Liquid Glass preview
+- **Jetpack Compose** (Android ARM64, Android 12+ / API 31+) — Material 3 Expressive with Android Auto
+- **Qt Quick** (Linux & macOS, Coming Soon) — KDE Plasma / Wayland / Hyprland frontend
+- **kopuzctl** — command-line client and gRPC API
 
 ## Pages
 
-- [Features](https://kopuz.moe/features): sources, lyrics, playlists, themes, playback, and integrations
-- [Download](https://kopuz.moe/download): installers for every platform, plus Flatpak, AUR, Nix, Cargo, and Google Play
+- [Features](https://kopuz.moe/features): sources, synced lyrics with romanization, AirPlay & Google Cast, smart crossfade, sleep timer, music videos, WASM plugins & Marketplace, encrypted Kopuz Account sync, themes, and 10-band equalizer
+- [Download](https://kopuz.moe/download): guided OS & frontend picker (GPUI, WinUI 3, SwiftUI Nightly, Qt Coming Soon, Android), plus Flatpak, AUR, Nix, Homebrew, and Google Play
 - [Support](https://kopuz.moe/support): sponsors, donations, and community links
 
 ## Guides
@@ -17,7 +26,7 @@
 - [Nextcloud](https://kopuz.moe/guides/nextcloud): connect over WebDAV with an app password
 - [SMB and NAS](https://kopuz.moe/guides/smb): play from an SMB share without mounting it
 - [YouTube Music](https://kopuz.moe/guides/youtube-music): browser sign-in or anonymous mode
-- [Apple Music](https://kopuz.moe/guides/apple-music): sign-in, Widevine on desktop, Android status
+- [Apple Music](https://kopuz.moe/guides/apple-music): sign-in, Widevine on desktop, built-in MediaDrm streaming on Android
 - [SoundCloud](https://kopuz.moe/guides/soundcloud): one-time browser sign-in
 - [Spotify](https://kopuz.moe/guides/spotify): built-in source or Premium plugin, developer app, playback, limits, troubleshooting
 - [Clippsly](https://kopuz.moe/guides/clippsly): app password, locker streaming, uploads

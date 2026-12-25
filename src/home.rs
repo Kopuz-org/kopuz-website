@@ -5,7 +5,6 @@ use leptos_meta::{Meta, Title};
 
 use crate::app::AboutName;
 use crate::download::{DownloadDialog, Installers};
-use crate::features::{feature_desc, feature_title};
 use crate::icons::Icon;
 use crate::releases::use_latest_release;
 use crate::shell::{
@@ -69,7 +68,6 @@ pub fn HomePage(i18n: I18n) -> impl IntoView {
                 <main>
                     <Hero/>
                     <Sources/>
-                    <Gallery/>
                     <GetKopuz/>
                     <HomeSponsors/>
                     <AboutName/>
@@ -94,37 +92,105 @@ fn StructuredData() -> impl IntoView {
     }
 }
 
+struct ViewShot {
+    id: &'static str,
+    image: &'static str,
+    width: u32,
+    height: u32,
+    tab_key: &'static str,
+    badge_key: Option<&'static str>,
+    caption_key: &'static str,
+}
+
+const SHOWCASE: &[ViewShot] = &[
+    ViewShot {
+        id: "gpui",
+        image: "/kopuz-home.png",
+        width: 2000,
+        height: 1091,
+        tab_key: "showcase-tab-gpui",
+        badge_key: None,
+        caption_key: "showcase-cap-gpui",
+    },
+    ViewShot {
+        id: "winui",
+        image: "/kopuz-winui.jpg",
+        width: 1870,
+        height: 1079,
+        tab_key: "showcase-tab-winui",
+        badge_key: None,
+        caption_key: "showcase-cap-winui",
+    },
+    ViewShot {
+        id: "swiftui",
+        image: "/kopuz-swiftui.jpg",
+        width: 2000,
+        height: 1258,
+        tab_key: "showcase-tab-swiftui",
+        badge_key: Some("dl-badge-nightly"),
+        caption_key: "showcase-cap-swiftui",
+    },
+    ViewShot {
+        id: "qt",
+        image: "/kopuz-qt.jpg",
+        width: 2000,
+        height: 1256,
+        tab_key: "showcase-tab-qt",
+        badge_key: Some("dl-badge-coming-soon"),
+        caption_key: "showcase-cap-qt",
+    },
+];
+
+fn showcase_text(key: &'static str) -> Signal<String> {
+    match key {
+        "showcase-tab-gpui" => move_tr!("showcase-tab-gpui"),
+        "showcase-tab-winui" => move_tr!("showcase-tab-winui"),
+        "showcase-tab-swiftui" => move_tr!("showcase-tab-swiftui"),
+        "showcase-tab-qt" => move_tr!("showcase-tab-qt"),
+        "showcase-cap-gpui" => move_tr!("showcase-cap-gpui"),
+        "showcase-cap-winui" => move_tr!("showcase-cap-winui"),
+        "showcase-cap-swiftui" => move_tr!("showcase-cap-swiftui"),
+        "showcase-cap-qt" => move_tr!("showcase-cap-qt"),
+        "dl-badge-nightly" => move_tr!("dl-badge-nightly"),
+        "dl-badge-coming-soon" => move_tr!("dl-badge-coming-soon"),
+        _ => Signal::derive(String::new),
+    }
+}
+
 #[component]
 fn Hero() -> impl IntoView {
     let simple = simple_mode();
     let download_href = internal_href("/download");
+    let features_href = internal_href("/features");
     let release = use_latest_release();
     let version = move || {
         release
             .get()
             .map(|release| release.version().to_string())
             .filter(|version| !version.is_empty())
-            .map(|version| view! { <span class="tabular">"v"{version}</span> })
+            .map(|version| view! { <span class="hero-ver tabular">"v"{version}</span> })
     };
 
     view! {
         <section class="sec hero-sec" data-title=move_tr!("chapter-home")>
             <div class="wrap">
                 <div class="hero">
-                    <div class="hero-copy">
+                    <div class="hero-head">
                         <h1 class="rise rise-1">
-                            {move_tr!("hero-title-1")}" "<em>{move_tr!("hero-title-2")}</em>
+                            {move_tr!("hero-title-1")}" "{move_tr!("hero-title-2")}
                         </h1>
-                        <p class="lede rise rise-2">{move_tr!("hero-desc")}</p>
+                        <p class="lede rise rise-2">{move_tr!("hero-desc-short")}</p>
                         {if simple {
                             view! {
                                 <p>
                                     <a href=download_href.clone()>{move_tr!("nav-download")}</a>
+                                    " · "
+                                    <a href=features_href.clone()>{move_tr!("home-see-all-features")}</a>
                                 </p>
                             }.into_any()
                         } else {
                             view! {
-                                <div class="hero-actions rise rise-3">
+                                <div class="hero-actions rise rise-2">
                                     <a
                                         class="btn btn-primary"
                                         href=download_href.clone()
@@ -147,6 +213,7 @@ fn Hero() -> impl IntoView {
                                             }
                                         }).collect_view()}
                                     </a>
+                                    <a class="btn btn-ghost" href=download_href>{move_tr!("hero-cta-all")}</a>
                                     <a
                                         class="btn btn-ghost"
                                         href=GITHUB
@@ -157,19 +224,75 @@ fn Hero() -> impl IntoView {
                                         "GitHub"
                                     </a>
                                 </div>
+                                <p class="hero-meta rise rise-3">
+                                    <Transition fallback=|| ()>{version}</Transition>
+                                    <span>"Linux, macOS, Windows & Android"</span>
+                                    <span>"EUPL-1.2"</span>
+                                </p>
                                 <DownloadDialog/>
                             }.into_any()
                         }}
-                        <p class="hero-platforms rise rise-4">
-                            <Transition fallback=|| ()>{version}</Transition>
-                            <span>"Linux · macOS · Windows · Android"</span>
-                            <span>"EUPL 1.2"</span>
-                        </p>
                     </div>
+
                     {(!simple).then(|| view! {
-                        <div class="hero-art rise rise-2">
-                            <canvas class="hero-spectrum" data-spectrum aria-hidden="true"></canvas>
-                            <HeroShot/>
+                        <div class="showcase rise rise-3">
+                            <div class="showcase-bar">
+                                <div class="showcase-tabs" role="radiogroup" aria-label=move_tr!("features-title")>
+                                    {SHOWCASE.iter().enumerate().map(|(index, shot)| view! {
+                                        <label class="showcase-tab">
+                                            <input
+                                                type="radio"
+                                                name="hero-shot-view"
+                                                value=shot.id
+                                                checked=index == 0
+                                            />
+                                            <span>{showcase_text(shot.tab_key)}</span>
+                                            {shot.badge_key.map(|key| view! {
+                                                <span class="showcase-pill">{showcase_text(key)}</span>
+                                            })}
+                                        </label>
+                                    }).collect_view()}
+                                </div>
+                                <a class="text-link showcase-more" href=features_href>
+                                    {move_tr!("home-see-all-features")}
+                                    <Icon name="arrow-up-right" size=14/>
+                                </a>
+                            </div>
+
+                            {SHOWCASE.iter().enumerate().map(|(index, shot)| {
+                                let label = showcase_text(shot.tab_key);
+                                view! {
+                                    <figure class="showcase-frame" data-shot=shot.id>
+                                        <a class="shot-link" href=asset(shot.image) data-zoom>
+                                            <img
+                                                class="hero-shot"
+                                                src=asset(shot.image)
+                                                alt=label
+                                                width=shot.width
+                                                height=shot.height
+                                                loading=if index == 0 { "eager" } else { "lazy" }
+                                                fetchpriority=if index == 0 { "high" } else { "auto" }
+                                                decoding="async"
+                                            />
+                                        </a>
+                                        <figcaption class="showcase-caption">
+                                            {showcase_text(shot.caption_key)}
+                                        </figcaption>
+                                    </figure>
+                                }
+                            }).collect_view()}
+
+                            <dialog class="zoom" tabindex="-1" data-zoom-dialog>
+                                <img alt="" width="2000" height="1091"/>
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-icon zoom-close"
+                                    aria-label=move_tr!("dl-dialog-close")
+                                    data-close-dialog
+                                >
+                                    <Icon name="x" size=16/>
+                                </button>
+                            </dialog>
                         </div>
                     })}
                 </div>
@@ -183,75 +306,54 @@ struct Source {
     anchor: &'static str,
 }
 
-struct SourceGroup {
-    icon: &'static str,
-    title_key: &'static str,
-    sources: &'static [Source],
-}
-
-/// Grouped the way the app's source picker groups them.
-const SOURCE_GROUPS: &[SourceGroup] = &[
-    SourceGroup {
-        icon: "hard-drive",
-        title_key: "home-sources-local",
-        sources: &[
-            Source {
-                name_key: "source-local",
-                anchor: "src-local",
-            },
-            Source {
-                name_key: "source-smb",
-                anchor: "src-smb",
-            },
-            Source {
-                name_key: "source-radio",
-                anchor: "features",
-            },
-        ],
+const SOURCES: &[Source] = &[
+    Source {
+        name_key: "source-local",
+        anchor: "src-local",
     },
-    SourceGroup {
-        icon: "server",
-        title_key: "home-sources-server",
-        sources: &[
-            Source {
-                name_key: "features-source-jellyfin",
-                anchor: "src-jellyfin",
-            },
-            Source {
-                name_key: "source-navidrome",
-                anchor: "src-navidrome",
-            },
-            Source {
-                name_key: "features-source-nextcloud",
-                anchor: "src-nextcloud",
-            },
-        ],
+    Source {
+        name_key: "source-smb",
+        anchor: "src-smb",
     },
-    SourceGroup {
-        icon: "cloud",
-        title_key: "home-sources-streaming",
-        sources: &[
-            Source {
-                name_key: "features-source-ytmusic",
-                anchor: "src-ytmusic",
-            },
-            Source {
-                name_key: "features-source-spotify",
-                anchor: "src-spotify",
-            },
-            Source {
-                name_key: "features-source-applemusic",
-                anchor: "src-applemusic",
-            },
-            Source {
-                name_key: "features-source-soundcloud",
-                anchor: "src-soundcloud",
-            },
-            Source {
-                name_key: "source-clippsly",
-                anchor: "src-clippsly",
-            },
-        ],
+    Source {
+        name_key: "source-audiocd",
+        anchor: "src-audiocd",
+    },
+    Source {
+        name_key: "features-source-jellyfin",
+        anchor: "src-jellyfin",
+    },
+    Source {
+        name_key: "source-navidrome",
+        anchor: "src-navidrome",
+    },
+    Source {
+        name_key: "features-source-nextcloud",
+        anchor: "src-nextcloud",
+    },
+    Source {
+        name_key: "features-source-ytmusic",
+        anchor: "src-ytmusic",
+    },
+    Source {
+        name_key: "features-source-spotify",
+        anchor: "src-spotify",
+    },
+    Source {
+        name_key: "features-source-applemusic",
+        anchor: "src-applemusic",
+    },
+    Source {
+        name_key: "features-source-soundcloud",
+        anchor: "src-soundcloud",
+    },
+    Source {
+        name_key: "source-clippsly",
+        anchor: "src-clippsly",
+    },
+    Source {
+        name_key: "source-radio",
+        anchor: "features",
     },
 ];
 
@@ -261,6 +363,7 @@ fn source_name(key: &'static str) -> Signal<String> {
         "source-navidrome" => move_tr!("source-navidrome"),
         "source-smb" => move_tr!("source-smb"),
         "source-clippsly" => move_tr!("source-clippsly"),
+        "source-audiocd" => move_tr!("source-audiocd"),
         "source-radio" => move_tr!("source-radio"),
         "features-source-jellyfin" => move_tr!("features-source-jellyfin"),
         "features-source-nextcloud" => move_tr!("features-source-nextcloud"),
@@ -268,144 +371,34 @@ fn source_name(key: &'static str) -> Signal<String> {
         "features-source-applemusic" => move_tr!("features-source-applemusic"),
         "features-source-soundcloud" => move_tr!("features-source-soundcloud"),
         "features-source-spotify" => move_tr!("features-source-spotify"),
-        "home-sources-local" => move_tr!("home-sources-local"),
-        "home-sources-server" => move_tr!("home-sources-server"),
-        "home-sources-streaming" => move_tr!("home-sources-streaming"),
         _ => Signal::derive(String::new),
     }
 }
 
 #[component]
 fn Sources() -> impl IntoView {
-    let simple = simple_mode();
+    let guides_href = internal_href("/guides");
 
     view! {
-        <section class="sec sources-sec reveal-sec" data-title=move_tr!("chapter-sources")>
-            <div class="wrap">
-                <h2>{move_tr!("home-sources-title")}</h2>
-                <p class="prose sources-note">{move_tr!("home-sources-plugin-note")}</p>
-                <div class="source-groups">
-                    {SOURCE_GROUPS.iter().map(|group| view! {
-                        <div class="source-group">
-                            <h3>
-                                {(!simple).then(|| view! { <Icon name=group.icon size=18/> })}
-                                {source_name(group.title_key)}
-                            </h3>
-                            <ul>
-                                {group.sources.iter().map(|source| {
-                                    let href = internal_href(&format!("/features#{}", source.anchor));
-                                    view! {
-                                        <li>
-                                            <a href=href>
-                                                <span>{source_name(source.name_key)}</span>
-                                            </a>
-                                        </li>
-                                    }
-                                }).collect_view()}
-                            </ul>
-                        </div>
-                    }).collect_view()}
+        <section class="sec sources-sec" data-title=move_tr!("chapter-sources")>
+            <div class="wrap sources-row">
+                <div class="sources-label">
+                    <h2>{move_tr!("home-sources-title")}</h2>
+                    <a class="text-link" href=guides_href>
+                        {move_tr!("guides-title")}
+                        <Icon name="arrow-up-right" size=14/>
+                    </a>
                 </div>
-            </div>
-        </section>
-    }
-}
-
-#[component]
-fn HeroShot() -> impl IntoView {
-    view! {
-        <img
-            class="hero-shot"
-            src=asset("/kopuz-home.png")
-            alt=move_tr!("hero-screenshot-alt")
-            width="2000"
-            height="1091"
-            fetchpriority="high"
-            decoding="async"
-        />
-    }
-}
-
-struct Shot {
-    image: &'static str,
-    title_key: &'static str,
-    desc_key: &'static str,
-}
-
-/// Captures of the 1.0 app, all 2000x1091.
-const SHOTS: &[Shot] = &[
-    Shot {
-        image: "/kopuz-lyrics.png",
-        title_key: "feat-lyrics-title",
-        desc_key: "feat-lyrics-desc",
-    },
-    Shot {
-        image: "/kopuz-library.png",
-        title_key: "feat-local-title",
-        desc_key: "feat-local-desc",
-    },
-    Shot {
-        image: "/kopuz-playlist.png",
-        title_key: "feat-fav-title",
-        desc_key: "feat-fav-desc",
-    },
-    Shot {
-        image: "/kopuz-search.png",
-        title_key: "feat-search-title",
-        desc_key: "feat-search-desc",
-    },
-];
-
-#[component]
-fn Gallery() -> impl IntoView {
-    let simple = simple_mode();
-    let features_href = internal_href("/features");
-
-    view! {
-        <section class="sec gallery-sec reveal-sec">
-            <div class="wrap">
-                <h2>{move_tr!("features-title")}</h2>
-                <ul class="gallery">
-                    {SHOTS.iter().map(|shot| {
-                        let title = feature_title(shot.title_key);
+                <ul class="source-list">
+                    {SOURCES.iter().map(|source| {
+                        let href = internal_href(&format!("/features#{}", source.anchor));
                         view! {
-                            <li class="gallery-item">
-                                {(!simple).then(|| view! {
-                                    <a class="shot-link" href=asset(shot.image) data-zoom>
-                                        <img
-                                            class="shot"
-                                            src=asset(shot.image)
-                                            alt=title
-                                            width="2000"
-                                            height="1091"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-                                    </a>
-                                })}
-                                <h3>{title}</h3>
-                                <p>{feature_desc(shot.desc_key)}</p>
+                            <li>
+                                <a href=href>{source_name(source.name_key)}</a>
                             </li>
                         }
                     }).collect_view()}
                 </ul>
-                {(!simple).then(|| view! {
-                    <dialog class="zoom" tabindex="-1" data-zoom-dialog>
-                        <img alt="" width="2000" height="1091"/>
-                        <button
-                            type="button"
-                            class="btn btn-ghost btn-icon zoom-close"
-                            aria-label=move_tr!("dl-dialog-close")
-                            data-close-dialog
-                        >
-                            <Icon name="x" size=16/>
-                        </button>
-                    </dialog>
-                })}
-                <a class="text-link" href=features_href>
-                    {move_tr!("home-see-all-features")}
-                    <Icon name="arrow-up-right" size=14/>
-                </a>
             </div>
         </section>
     }
@@ -416,7 +409,7 @@ fn GetKopuz() -> impl IntoView {
     let download_href = internal_href("/download");
 
     view! {
-        <section class="sec get-sec reveal-sec" data-title=move_tr!("chapter-download")>
+        <section class="sec get-sec" data-title=move_tr!("chapter-download")>
             <div class="wrap">
                 <h2>{move_tr!("home-get-title")}</h2>
                 <Installers group="dl-os"/>
@@ -433,9 +426,20 @@ fn HomeSponsors() -> impl IntoView {
     let sponsors_list = Resource::new(|| (), |_| async move { fetch_sponsors_list().await });
 
     view! {
-        <section class="sec home-sponsors reveal-sec" data-title=move_tr!("chapter-sponsors")>
+        <section class="sec home-sponsors" data-title=move_tr!("chapter-sponsors")>
             <div class="wrap">
-                <h2>{move_tr!("home-sponsors-title")}</h2>
+                <div class="sponsors-head">
+                    <h2>{move_tr!("home-sponsors-title")}</h2>
+                    <a
+                        class="text-link"
+                        href="https://github.com/sponsors/temidaradev"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <Icon name="heart" size=14/>
+                        {move_tr!("home-sponsor-cta")}
+                    </a>
+                </div>
                 <Suspense fallback=|| ()>
                     {move || sponsors_list.get().map(|sponsors| {
                         let tiers = sponsors.tiers();
@@ -454,28 +458,19 @@ fn HomeSponsors() -> impl IntoView {
                                 <SponsorTierRow
                                     label=move_tr!("sponsors-tier-special")
                                     logins=tiers.special
-                                    size=56
+                                    size=48
                                 />
-                                <SponsorTierRow label=monthly logins=tiers.monthly size=36/>
+                                <SponsorTierRow label=monthly logins=tiers.monthly size=34/>
                                 <SponsorTierRow
                                     label=past_monthly
                                     logins=tiers.past_monthly
-                                    size=36
+                                    size=34
                                 />
-                                <SponsorTierRow label=one_time logins=tiers.one_time size=36/>
+                                <SponsorTierRow label=one_time logins=tiers.one_time size=34/>
                             </div>
                         }
                     })}
                 </Suspense>
-                <a
-                    class="btn btn-ghost"
-                    href="https://github.com/sponsors/temidaradev"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <Icon name="heart" size=15/>
-                    {move_tr!("home-sponsor-cta")}
-                </a>
             </div>
         </section>
     }
@@ -516,7 +511,7 @@ mod home_tests {
 
     #[test]
     fn every_source_anchor_exists_on_the_features_page() {
-        for source in SOURCE_GROUPS.iter().flat_map(|group| group.sources) {
+        for source in SOURCES {
             assert!(
                 source.anchor == "features"
                     || SOURCE_ANCHORS
