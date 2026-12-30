@@ -62,14 +62,14 @@
   justify-content: space-between;
   gap: 12px 24px;
   flex-wrap: wrap;
-  border-block-end: 1px solid var(--line);
+  box-shadow: inset 0 -1px var(--line);
 }
 
 .showcase-tabs {
   display: flex;
   align-items: center;
   gap: 4px;
-  overflow-x: auto;
+  overflow: auto hidden;
   max-width: 100%;
 }
 
@@ -86,7 +86,6 @@
   white-space: nowrap;
   cursor: pointer;
   border-block-end: 2px solid transparent;
-  margin-block-end: -1px;
   transition: color 120ms var(--ease), border-color 120ms var(--ease);
 }
 .showcase-pill {
