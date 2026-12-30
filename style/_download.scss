@@ -1,5 +1,5 @@
-/* Download page: clean underline OS tabs, tight edition rows, compact package
-   manager grid, and concise requirements list. */
+/* Download page: clean underline OS tabs, one download per platform with its
+   steps, compact package manager grid, and concise requirements list. */
 
 .dl-head h1 {
   margin-block-end: 20px;
@@ -65,111 +65,121 @@
   display: flex;
 }
 
-/* ── frontend edition rows ── */
+/* ── the one download, its steps, and everything else folded away ── */
 
-.dl-editions {
+.dl-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-block: 12px 24px;
+}
+.dl-get {
+  min-height: 48px;
+  padding-inline: 24px;
+  font-size: 16px;
+}
+.dl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.dl-steps-title {
+  margin-block-end: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dl-steps {
   display: flex;
   flex-direction: column;
-}
-
-.dl-edition {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 28px;
-  padding-block: 14px;
-  border-block-end: 1px solid var(--line);
-}
-.dl-edition-soon {
-  opacity: 0.68;
-}
-
-.dl-edition-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-}
-.dl-edition-title {
+  gap: 6px;
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 600;
+  padding-inline-start: 22px;
+  list-style: decimal;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--text);
 }
-
-.dl-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-strong);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.dl-badge-rec {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+.dl-steps li::marker {
   color: var(--accent);
-}
-.dl-badge-nightly {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--accent);
-}
-.dl-badge-soon {
-  border-style: dashed;
-  color: var(--faint);
+  font-weight: 600;
 }
 
-.dl-edition-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: end;
-  gap: 6px;
-}
-.dl-ed-btn {
-  min-height: 38px;
-  padding-inline: 16px;
+.dl-help {
+  max-width: 62ch;
+  margin-block-start: 20px;
   font-size: 14px;
-  white-space: nowrap;
+  line-height: 1.55;
+}
+.dl-help p {
+  margin-block-start: 2px;
+  color: var(--muted);
 }
 
-.dl-more {
+.dl-others {
+  margin-block-start: 20px;
+  border-block: 1px solid var(--line);
+}
+.dl-others > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
   list-style: none;
+}
+.dl-others > summary::-webkit-details-marker {
+  display: none;
+}
+.dl-chevron {
+  color: var(--faint);
+  transition: transform 160ms var(--ease);
+}
+.dl-others[open] .dl-chevron {
+  transform: rotate(180deg);
+}
+.dl-others ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+.dl-others li {
   display: flex;
   flex-wrap: wrap;
-  justify-content: end;
-  gap: 4px 14px;
+  align-items: center;
+  gap: 0 10px;
 }
 .dl-alt {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  font-size: 13px;
+  min-height: 32px;
+  font-size: 14px;
   color: var(--muted);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
   transition: color 120ms var(--ease), text-decoration-color 120ms var(--ease);
 }
-
-@media (max-width: 679px) {
-  .dl-edition {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .dl-edition-actions {
-    align-items: start;
-  }
-  .dl-more {
-    justify-content: start;
-  }
+.dl-arch {
+  font-size: 12.5px;
+  color: var(--faint);
 }
 
+@media (max-width: 479px) {
+  .dl-get {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-chevron {
+    transition: none;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .dl-tab:hover {
     color: var(--text);
@@ -242,20 +252,6 @@
 }
 .dl-dialog-head h2 {
   font-size: clamp(20px, 2.2vw, 24px);
-}
-.dl-dialog-status {
-  margin-block: 4px 16px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.dl-dialog .dl-edition {
-  padding-block: 14px;
-}
-.dl-dialog-release {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-block-start: 16px;
 }
 
 /* ── compact package manager grid ── */

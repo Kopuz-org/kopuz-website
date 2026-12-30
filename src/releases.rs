@@ -45,8 +45,6 @@ struct GitHubRelease {
     published_at: Option<String>,
     body: Option<String>,
     #[serde(default)]
-    prerelease: bool,
-    #[serde(default)]
     assets: Vec<GitHubAsset>,
 }
 
@@ -67,15 +65,9 @@ mod cache {
 
     #[allow(clippy::type_complexity)]
     static CACHE: OnceLock<Mutex<Option<(Instant, ReleaseNotes)>>> = OnceLock::new();
-    #[allow(clippy::type_complexity)]
-    static NIGHTLY_CACHE: OnceLock<Mutex<Option<(Instant, ReleaseNotes)>>> = OnceLock::new();
 
     fn cell() -> &'static Mutex<Option<(Instant, ReleaseNotes)>> {
         CACHE.get_or_init(|| Mutex::new(None))
-    }
-
-    fn nightly_cell() -> &'static Mutex<Option<(Instant, ReleaseNotes)>> {
-        NIGHTLY_CACHE.get_or_init(|| Mutex::new(None))
     }
 
     pub(super) fn get() -> Option<ReleaseNotes> {
@@ -88,20 +80,6 @@ mod cache {
 
     pub(super) fn put(release: &ReleaseNotes) {
         if let Ok(mut guard) = cell().lock() {
-            *guard = Some((Instant::now(), release.clone()));
-        }
-    }
-
-    pub(super) fn get_nightly() -> Option<ReleaseNotes> {
-        let guard = nightly_cell().lock().ok()?;
-        guard
-            .as_ref()
-            .filter(|(at, _)| at.elapsed() < TTL)
-            .map(|(_, release)| release.clone())
-    }
-
-    pub(super) fn put_nightly(release: &ReleaseNotes) {
-        if let Ok(mut guard) = nightly_cell().lock() {
             *guard = Some((Instant::now(), release.clone()));
         }
     }
@@ -160,47 +138,6 @@ pub(crate) async fn fetch_latest_release() -> ReleaseNotes {
     ReleaseNotes::fallback()
 }
 
-/// Latest nightly pre-release (used for nightly-only previews such as macOS SwiftUI).
-pub(crate) async fn fetch_latest_nightly() -> ReleaseNotes {
-    #[cfg(feature = "ssr")]
-    {
-        if let Some(cached) = cache::get_nightly() {
-            return cached;
-        }
-
-        let client = reqwest::Client::builder()
-            .user_agent("kopuz-website/1.0")
-            .timeout(std::time::Duration::from_secs(6))
-            .build();
-        if let Ok(client) = client {
-            let response = client
-                .get("https://api.github.com/repos/Kopuz-org/kopuz/releases?per_page=10")
-                .header("Accept", "application/vnd.github+json")
-                .send()
-                .await;
-            if let Ok(response) = response {
-                if let Ok(body) = response.text().await {
-                    if let Ok(releases) = serde_json::from_str::<Vec<GitHubRelease>>(&body) {
-                        if let Some(nightly) = releases
-                            .into_iter()
-                            .find(|r| r.prerelease && r.tag_name.contains("-nightly."))
-                        {
-                            let release = into_release_notes(nightly);
-                            cache::put_nightly(&release);
-                            return release;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    ReleaseNotes::fallback()
-}
-
-#[derive(Clone, Copy)]
-struct NightlyRelease(Resource<ReleaseNotes>);
-
 /// Seeded once in `App`, not per page. GitHub is only reachable from the
 /// server, so the release arrives in the first document; a resource made
 /// during a client-side navigation would refetch in the browser and get the
@@ -210,20 +147,9 @@ pub(crate) fn provide_latest_release() {
     provide_context(release);
 }
 
-pub(crate) fn provide_latest_nightly() {
-    let nightly = Resource::new(|| (), |_| async move { fetch_latest_nightly().await });
-    provide_context(NightlyRelease(nightly));
-}
-
 pub(crate) fn use_latest_release() -> Resource<ReleaseNotes> {
     use_context::<Resource<ReleaseNotes>>()
         .unwrap_or_else(|| Resource::new(|| (), |_| async move { fetch_latest_release().await }))
-}
-
-pub(crate) fn use_latest_nightly() -> Resource<ReleaseNotes> {
-    use_context::<NightlyRelease>()
-        .map(|wrapped| wrapped.0)
-        .unwrap_or_else(|| Resource::new(|| (), |_| async move { fetch_latest_nightly().await }))
 }
 
 #[derive(Debug, PartialEq, Eq)]

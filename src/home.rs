@@ -124,7 +124,7 @@ const SHOWCASE: &[ViewShot] = &[
         width: 2000,
         height: 1258,
         tab_key: "showcase-tab-swiftui",
-        badge_key: Some("dl-badge-nightly"),
+        badge_key: Some("dl-badge-experimental"),
     },
     ViewShot {
         id: "qt",
@@ -142,7 +142,7 @@ fn showcase_text(key: &'static str) -> Signal<String> {
         "showcase-tab-winui" => move_tr!("showcase-tab-winui"),
         "showcase-tab-swiftui" => move_tr!("showcase-tab-swiftui"),
         "showcase-tab-qt" => move_tr!("showcase-tab-qt"),
-        "dl-badge-nightly" => move_tr!("dl-badge-nightly"),
+        "dl-badge-experimental" => move_tr!("dl-badge-experimental"),
         "dl-badge-coming-soon" => move_tr!("dl-badge-coming-soon"),
         _ => Signal::derive(String::new),
     }

@@ -74,7 +74,6 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 pub fn App() -> impl IntoView {
     provide_meta_context();
     crate::releases::provide_latest_release();
-    crate::releases::provide_latest_nightly();
 
     leptos_fluent! {
         translations: [TRANSLATIONS],

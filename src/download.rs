@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use leptos_fluent::move_tr;
 
 use crate::icons::Icon;
-use crate::releases::{use_latest_nightly, use_latest_release, ReleaseAsset};
+use crate::releases::{use_latest_release, ReleaseAsset};
 
 const RELEASES: &str = "https://github.com/Kopuz-org/kopuz/releases/latest";
 const ALL_RELEASES: &str = "https://github.com/Kopuz-org/kopuz/releases";
@@ -12,13 +12,15 @@ const GOOGLE_PLAY: &str = "https://play.google.com/store/apps/details?id=moe.kop
 /// Tab order. The first is selected until the page script picks the visitor's.
 const ORDER: [&str; 4] = ["linux", "macos", "windows", "android"];
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AssetMatcher {
     LinuxAppImage,
-    LinuxDeb,
-    LinuxRpm,
+    LinuxDebX64,
+    LinuxDebArm64,
+    LinuxRpmX64,
+    LinuxRpmArm64,
     MacGpuiDmg,
-    MacSwiftUiNightlyDmg,
+    MacSwiftUiDmg,
     WinWinUiX64,
     WinWinUiArm64,
     WinGpuiExe,
@@ -32,194 +34,147 @@ impl AssetMatcher {
         if lower.contains("legacy") {
             return false;
         }
+        let arm = lower.contains("arm64") || lower.contains("aarch64");
         match self {
-            Self::LinuxAppImage => lower.ends_with(".appimage"),
-            Self::LinuxDeb => lower.ends_with(".deb"),
-            Self::LinuxRpm => lower.ends_with(".rpm"),
+            Self::LinuxAppImage => lower.ends_with(".appimage") && !arm,
+            Self::LinuxDebX64 => lower.ends_with(".deb") && !arm,
+            Self::LinuxDebArm64 => lower.ends_with(".deb") && arm,
+            Self::LinuxRpmX64 => lower.ends_with(".rpm") && !arm,
+            Self::LinuxRpmArm64 => lower.ends_with(".rpm") && arm,
             Self::MacGpuiDmg => lower.ends_with(".dmg") && !lower.contains("swiftui"),
-            Self::MacSwiftUiNightlyDmg => lower.ends_with(".dmg") && lower.contains("swiftui"),
-            Self::WinWinUiX64 => {
-                lower.ends_with(".exe") && lower.contains("winui") && lower.contains("x64")
-            }
-            Self::WinWinUiArm64 => {
-                lower.ends_with(".exe") && lower.contains("winui") && lower.contains("arm64")
-            }
+            Self::MacSwiftUiDmg => lower.ends_with(".dmg") && lower.contains("swiftui"),
+            Self::WinWinUiX64 => lower.ends_with(".exe") && lower.contains("winui") && !arm,
+            Self::WinWinUiArm64 => lower.ends_with(".exe") && lower.contains("winui") && arm,
             Self::WinGpuiExe => lower.ends_with(".exe") && !lower.contains("winui"),
             Self::WinGpuiMsi => lower.ends_with(".msi"),
             Self::AndroidApk => lower.ends_with(".apk"),
         }
     }
 
-    fn label_key(self) -> &'static str {
+    fn label(self) -> Signal<String> {
         match self {
-            Self::LinuxAppImage => "dl-file-appimage",
-            Self::LinuxDeb => "dl-file-deb",
-            Self::LinuxRpm => "dl-file-rpm",
-            Self::MacGpuiDmg => "dl-file-dmg",
-            Self::MacSwiftUiNightlyDmg => "dl-file-swiftui-dmg",
-            Self::WinWinUiX64 => "dl-file-exe-x64",
-            Self::WinWinUiArm64 => "dl-file-exe-arm64",
-            Self::WinGpuiExe => "dl-file-exe",
-            Self::WinGpuiMsi => "dl-file-msi",
-            Self::AndroidApk => "dl-file-apk",
+            Self::LinuxAppImage => move_tr!("dl-file-appimage"),
+            Self::LinuxDebX64 | Self::LinuxDebArm64 => move_tr!("dl-file-deb"),
+            Self::LinuxRpmX64 | Self::LinuxRpmArm64 => move_tr!("dl-file-rpm"),
+            Self::MacGpuiDmg => move_tr!("dl-file-dmg"),
+            Self::MacSwiftUiDmg => move_tr!("dl-file-swiftui"),
+            Self::WinWinUiX64 => move_tr!("dl-file-exe"),
+            Self::WinWinUiArm64 => move_tr!("dl-file-win-arm"),
+            Self::WinGpuiExe => move_tr!("dl-file-win-classic"),
+            Self::WinGpuiMsi => move_tr!("dl-file-win-classic-msi"),
+            Self::AndroidApk => move_tr!("dl-file-apk"),
+        }
+    }
+
+    /// Processor note for formats published once per architecture.
+    fn arch(self) -> Option<&'static str> {
+        match self {
+            Self::LinuxAppImage | Self::LinuxDebX64 | Self::LinuxRpmX64 => Some("x86_64"),
+            Self::LinuxDebArm64 | Self::LinuxRpmArm64 => Some("ARM64"),
+            _ => None,
         }
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum EditionKind {
-    Recommended,
-    Stable,
-    Nightly,
-    ComingSoon,
-}
-
-struct Edition {
-    id: &'static str,
-    title_key: &'static str,
-    kind: EditionKind,
-    badge_key: &'static str,
-    matchers: &'static [AssetMatcher],
-    store: Option<(&'static str, &'static str)>,
+/// The one download a platform leads with.
+enum Primary {
+    Store(&'static str),
+    File(AssetMatcher),
 }
 
 pub(crate) struct Platform {
     pub(crate) id: &'static str,
     pub(crate) name_key: &'static str,
-    editions: &'static [Edition],
+    name: &'static str,
+    primary: Primary,
+    others: &'static [AssetMatcher],
 }
 
 pub(crate) const PLATFORMS: &[Platform] = &[
     Platform {
         id: "linux",
         name_key: "platforms-linux",
-        editions: &[
-            Edition {
-                id: "linux-gpui",
-                title_key: "dl-ed-gpui-title",
-                kind: EditionKind::Recommended,
-                badge_key: "dl-badge-recommended",
-                matchers: &[
-                    AssetMatcher::LinuxAppImage,
-                    AssetMatcher::LinuxDeb,
-                    AssetMatcher::LinuxRpm,
-                ],
-                store: Some(("Flathub", FLATHUB)),
-            },
-            Edition {
-                id: "linux-qt",
-                title_key: "dl-ed-qt-title",
-                kind: EditionKind::ComingSoon,
-                badge_key: "dl-badge-coming-soon",
-                matchers: &[],
-                store: None,
-            },
+        name: "Linux",
+        primary: Primary::Store(FLATHUB),
+        others: &[
+            AssetMatcher::LinuxAppImage,
+            AssetMatcher::LinuxDebX64,
+            AssetMatcher::LinuxDebArm64,
+            AssetMatcher::LinuxRpmX64,
+            AssetMatcher::LinuxRpmArm64,
         ],
     },
     Platform {
         id: "macos",
         name_key: "platforms-macos",
-        editions: &[
-            Edition {
-                id: "macos-gpui",
-                title_key: "dl-ed-gpui-title",
-                kind: EditionKind::Recommended,
-                badge_key: "dl-badge-recommended",
-                matchers: &[AssetMatcher::MacGpuiDmg],
-                store: None,
-            },
-            Edition {
-                id: "macos-swiftui",
-                title_key: "dl-ed-swiftui-title",
-                kind: EditionKind::Nightly,
-                badge_key: "dl-badge-nightly",
-                matchers: &[AssetMatcher::MacSwiftUiNightlyDmg],
-                store: None,
-            },
-            Edition {
-                id: "macos-qt",
-                title_key: "dl-ed-qt-title",
-                kind: EditionKind::ComingSoon,
-                badge_key: "dl-badge-coming-soon",
-                matchers: &[],
-                store: None,
-            },
-        ],
+        name: "macOS",
+        primary: Primary::File(AssetMatcher::MacGpuiDmg),
+        others: &[AssetMatcher::MacSwiftUiDmg],
     },
     Platform {
         id: "windows",
         name_key: "platforms-windows",
-        editions: &[
-            Edition {
-                id: "windows-winui",
-                title_key: "dl-ed-winui-title",
-                kind: EditionKind::Recommended,
-                badge_key: "dl-badge-native",
-                matchers: &[AssetMatcher::WinWinUiX64, AssetMatcher::WinWinUiArm64],
-                store: None,
-            },
-            Edition {
-                id: "windows-gpui",
-                title_key: "dl-ed-gpui-title",
-                kind: EditionKind::Stable,
-                badge_key: "dl-badge-classic",
-                matchers: &[AssetMatcher::WinGpuiExe, AssetMatcher::WinGpuiMsi],
-                store: None,
-            },
+        name: "Windows",
+        primary: Primary::File(AssetMatcher::WinWinUiX64),
+        others: &[
+            AssetMatcher::WinWinUiArm64,
+            AssetMatcher::WinGpuiExe,
+            AssetMatcher::WinGpuiMsi,
         ],
     },
     Platform {
         id: "android",
         name_key: "platforms-android",
-        editions: &[Edition {
-            id: "android-compose",
-            title_key: "dl-ed-android-title",
-            kind: EditionKind::Recommended,
-            badge_key: "dl-badge-recommended",
-            matchers: &[AssetMatcher::AndroidApk],
-            store: Some(("Google Play", GOOGLE_PLAY)),
-        }],
+        name: "Android",
+        primary: Primary::Store(GOOGLE_PLAY),
+        others: &[AssetMatcher::AndroidApk],
     },
 ];
 
-fn match_assets<'a>(
-    matchers: &[AssetMatcher],
-    assets: &'a [ReleaseAsset],
-) -> Vec<(AssetMatcher, &'a ReleaseAsset)> {
-    matchers
-        .iter()
-        .filter_map(|&matcher| {
-            assets
-                .iter()
-                .find(|asset| matcher.matches(&asset.name))
-                .map(|asset| (matcher, asset))
-        })
-        .collect()
+fn find_asset(matcher: AssetMatcher, assets: &[ReleaseAsset]) -> Option<&ReleaseAsset> {
+    assets.iter().find(|asset| matcher.matches(&asset.name))
 }
 
-fn label_for(key: &'static str) -> Signal<String> {
-    match key {
-        "dl-file-exe" => move_tr!("dl-file-exe"),
-        "dl-file-exe-x64" => move_tr!("dl-file-exe-x64"),
-        "dl-file-exe-arm64" => move_tr!("dl-file-exe-arm64"),
-        "dl-file-msi" => move_tr!("dl-file-msi"),
-        "dl-file-dmg" => move_tr!("dl-file-dmg"),
-        "dl-file-swiftui-dmg" => move_tr!("dl-file-swiftui-dmg"),
-        "dl-file-appimage" => move_tr!("dl-file-appimage"),
-        "dl-file-deb" => move_tr!("dl-file-deb"),
-        "dl-file-rpm" => move_tr!("dl-file-rpm"),
-        "dl-file-apk" => move_tr!("dl-file-apk"),
-        "dl-ed-gpui-title" => move_tr!("dl-ed-gpui-title"),
-        "dl-ed-winui-title" => move_tr!("dl-ed-winui-title"),
-        "dl-ed-swiftui-title" => move_tr!("dl-ed-swiftui-title"),
-        "dl-ed-qt-title" => move_tr!("dl-ed-qt-title"),
-        "dl-ed-android-title" => move_tr!("dl-ed-android-title"),
-        "dl-badge-recommended" => move_tr!("dl-badge-recommended"),
-        "dl-badge-native" => move_tr!("dl-badge-native"),
-        "dl-badge-classic" => move_tr!("dl-badge-classic"),
-        "dl-badge-nightly" => move_tr!("dl-badge-nightly"),
-        "dl-badge-coming-soon" => move_tr!("dl-badge-coming-soon"),
-        _ => Signal::derive(String::new),
+fn requirement(id: &str) -> Signal<String> {
+    match id {
+        "linux" => move_tr!("dl-req-linux"),
+        "macos" => move_tr!("dl-req-macos"),
+        "windows" => move_tr!("dl-req-windows"),
+        _ => move_tr!("dl-req-android"),
+    }
+}
+
+fn steps(id: &str) -> Vec<Signal<String>> {
+    match id {
+        "linux" => vec![
+            move_tr!("dl-linux-step-1"),
+            move_tr!("dl-linux-step-2"),
+            move_tr!("dl-linux-step-3"),
+        ],
+        "macos" => vec![
+            move_tr!("dl-step-open-file"),
+            move_tr!("dl-macos-step-2"),
+            move_tr!("dl-macos-step-3"),
+        ],
+        "windows" => vec![
+            move_tr!("dl-step-open-file"),
+            move_tr!("dl-windows-step-2"),
+            move_tr!("dl-windows-step-3"),
+        ],
+        _ => vec![move_tr!("dl-android-step-1"), move_tr!("dl-android-step-2")],
+    }
+}
+
+/// Title and answer for the snag a first install most often hits.
+fn help(id: &str) -> Option<(Signal<String>, Signal<String>)> {
+    match id {
+        "linux" => Some((move_tr!("dl-linux-help-title"), move_tr!("dl-linux-help"))),
+        "macos" => Some((move_tr!("dl-macos-help-title"), move_tr!("dl-macos-help"))),
+        "windows" => Some((
+            move_tr!("dl-windows-help-title"),
+            move_tr!("dl-windows-help"),
+        )),
+        _ => None,
     }
 }
 
@@ -240,51 +195,34 @@ pub(crate) fn DownloadDialog() -> impl IntoView {
                 </button>
             </div>
             <Installers group="dl-os-dialog"/>
-            <a class="text-link dl-dialog-release" href=RELEASES target="_blank" rel="noopener noreferrer">
-                {move_tr!("dl-dialog-release")}
-                <Icon name="arrow-up-right" size=14/>
-            </a>
         </dialog>
     }
 }
 
 /// One tab per platform (pure-CSS radio tabs so it works before hydration),
-/// showing clear frontend editions for each OS.
+/// leading with a single download and its install steps.
 /// `group` names the radio set, so two pickers on one page stay independent.
 #[component]
 pub(crate) fn Installers(group: &'static str) -> impl IntoView {
     let release = use_latest_release();
-    let nightly = use_latest_nightly();
 
     view! {
         <Transition fallback=move || view! {
-            <InstallerTabs
-                group
-                stable_assets=Vec::new()
-                nightly_assets=Vec::new()
-            />
+            <InstallerTabs group version=String::new() assets=Vec::new()/>
         }>
             {move || {
-                let stable_assets = release.get().map(|r| r.assets).unwrap_or_default();
-                let nightly_assets = nightly.get().map(|r| r.assets).unwrap_or_default();
-                view! {
-                    <InstallerTabs
-                        group
-                        stable_assets=stable_assets
-                        nightly_assets=nightly_assets
-                    />
-                }
+                let (version, assets) = release
+                    .get()
+                    .map(|release| (release.version().to_string(), release.assets))
+                    .unwrap_or_default();
+                view! { <InstallerTabs group version assets/> }
             }}
         </Transition>
     }
 }
 
 #[component]
-fn InstallerTabs(
-    group: &'static str,
-    stable_assets: Vec<ReleaseAsset>,
-    nightly_assets: Vec<ReleaseAsset>,
-) -> impl IntoView {
+fn InstallerTabs(group: &'static str, version: String, assets: Vec<ReleaseAsset>) -> impl IntoView {
     view! {
         <div class="dl-picker" data-os-picker>
             <div class="dl-tabs" role="radiogroup" aria-label=move_tr!("platforms-title")>
@@ -295,143 +233,94 @@ fn InstallerTabs(
                     </label>
                 }).collect_view()}
             </div>
-            {ORDER.into_iter().map(|id| {
-                let entry = platform(id);
-                view! {
-                    <div class="dl-panel" data-os=id>
-                        <div class="dl-editions">
-                            {entry.editions.iter().map(|edition| {
-                                let is_nightly = edition.kind == EditionKind::Nightly;
-                                let is_soon = edition.kind == EditionKind::ComingSoon;
-                                let pool = if is_nightly { &nightly_assets } else { &stable_assets };
-                                let matched = match_assets(edition.matchers, pool);
-
-                                // First file or store becomes the prominent download action; the
-                                // rest render as clean inline links underneath.
-                                let (primary_btn, extra_links) = if is_soon {
-                                    (None, Vec::new())
-                                } else if let Some((store_name, store_href)) = edition.store {
-                                    let btn = view! {
-                                        <a
-                                            class="btn btn-primary dl-ed-btn"
-                                            href=store_href
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <span>{store_name}</span>
-                                            <Icon name="arrow-up-right" size=15/>
-                                        </a>
-                                    }
-                                    .into_any();
-                                    let links = matched
-                                        .into_iter()
-                                        .map(|(matcher, asset)| {
-                                            view! {
-                                                <li>
-                                                    <a class="dl-alt" href=asset.url.clone() title=asset.name.clone()>
-                                                        {label_for(matcher.label_key())}
-                                                    </a>
-                                                </li>
-                                            }
-                                            .into_any()
-                                        })
-                                        .collect::<Vec<_>>();
-                                    (Some(btn), links)
-                                } else if let Some((first_matcher, first_asset)) = matched.first() {
-                                    let btn_class = if edition.kind == EditionKind::Recommended {
-                                        "btn btn-primary dl-ed-btn"
-                                    } else {
-                                        "btn btn-ghost dl-ed-btn"
-                                    };
-                                    let btn = view! {
-                                        <a
-                                            class=btn_class
-                                            href=first_asset.url.clone()
-                                            title=first_asset.name.clone()
-                                        >
-                                            <Icon name="download" size=15/>
-                                            <span>{label_for(first_matcher.label_key())}</span>
-                                        </a>
-                                    }
-                                    .into_any();
-                                    let links = matched
-                                        .iter()
-                                        .skip(1)
-                                        .map(|(matcher, asset)| {
-                                            view! {
-                                                <li>
-                                                    <a class="dl-alt" href=asset.url.clone() title=asset.name.clone()>
-                                                        {label_for(matcher.label_key())}
-                                                    </a>
-                                                </li>
-                                            }
-                                            .into_any()
-                                        })
-                                        .collect::<Vec<_>>();
-                                    (Some(btn), links)
-                                } else {
-                                    let fallback_href = if is_nightly { ALL_RELEASES } else { RELEASES };
-                                    let btn_class = if edition.kind == EditionKind::Recommended {
-                                        "btn btn-primary dl-ed-btn"
-                                    } else {
-                                        "btn btn-ghost dl-ed-btn"
-                                    };
-                                    let btn = view! {
-                                        <a
-                                            class=btn_class
-                                            href=fallback_href
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <span>
-                                                {if is_nightly {
-                                                    move_tr!("dl-nightly-page")
-                                                } else {
-                                                    move_tr!("dl-release-page")
-                                                }}
-                                            </span>
-                                            <Icon name="arrow-up-right" size=15/>
-                                        </a>
-                                    }
-                                    .into_any();
-                                    (Some(btn), Vec::new())
-                                };
-
-                                let row_class = match edition.kind {
-                                    EditionKind::Recommended => "dl-edition dl-edition-rec",
-                                    EditionKind::Stable => "dl-edition",
-                                    EditionKind::Nightly => "dl-edition dl-edition-nightly",
-                                    EditionKind::ComingSoon => "dl-edition dl-edition-soon",
-                                };
-                                let badge_class = match edition.kind {
-                                    EditionKind::Recommended => "dl-badge dl-badge-rec",
-                                    EditionKind::Stable => "dl-badge",
-                                    EditionKind::Nightly => "dl-badge dl-badge-nightly",
-                                    EditionKind::ComingSoon => "dl-badge dl-badge-soon",
-                                };
-                                let has_extra = !extra_links.is_empty();
-
-                                view! {
-                                    <article class=row_class data-edition=edition.id>
-                                        <div class="dl-edition-head">
-                                            <h3 class="dl-edition-title">{label_for(edition.title_key)}</h3>
-                                            <span class=badge_class>{label_for(edition.badge_key)}</span>
-                                        </div>
-                                        {(!is_soon).then(|| view! {
-                                            <div class="dl-edition-actions">
-                                                {primary_btn}
-                                                {has_extra.then(|| view! {
-                                                    <ul class="dl-more">{extra_links}</ul>
-                                                })}
-                                            </div>
-                                        })}
-                                    </article>
-                                }
-                            }).collect_view()}
-                        </div>
-                    </div>
-                }
+            {ORDER.into_iter().map(|id| view! {
+                <PlatformPanel entry=platform(id) version=version.clone() assets=assets.clone()/>
             }).collect_view()}
+        </div>
+    }
+}
+
+#[component]
+fn PlatformPanel(
+    entry: &'static Platform,
+    version: String,
+    assets: Vec<ReleaseAsset>,
+) -> impl IntoView {
+    let id = entry.id;
+    let button = match entry.primary {
+        Primary::Store(href) => view! {
+            <a class="btn btn-primary dl-get" href=href target="_blank" rel="noopener noreferrer">
+                <span>
+                    {if id == "android" {
+                        move_tr!("install-android-play")
+                    } else {
+                        move_tr!("dl-get-flathub")
+                    }}
+                </span>
+                <Icon name="arrow-up-right" size=16/>
+            </a>
+        }
+        .into_any(),
+        Primary::File(matcher) => {
+            let asset = find_asset(matcher, &assets);
+            let href = asset.map_or_else(|| RELEASES.to_string(), |asset| asset.url.clone());
+            view! {
+                <a class="btn btn-primary dl-get" href=href title=asset.map(|asset| asset.name.clone())>
+                    <Icon name="download" size=16/>
+                    <span>{move_tr!("hero-cta-download-for")}" "{entry.name}</span>
+                </a>
+            }
+            .into_any()
+        }
+    };
+    let shown_version = (matches!(entry.primary, Primary::File(_)) && !version.is_empty())
+        .then(|| view! { <span class="tabular">"v"{version}</span> });
+    let others = entry
+        .others
+        .iter()
+        .filter_map(|&matcher| find_asset(matcher, &assets).map(|asset| (matcher, asset)))
+        .map(|(matcher, asset)| {
+            view! {
+                <li>
+                    <a class="dl-alt" href=asset.url.clone() title=asset.name.clone()>
+                        {matcher.label()}
+                    </a>
+                    {matcher.arch().map(|arch| view! { <span class="dl-arch">{arch}</span> })}
+                </li>
+            }
+        })
+        .collect_view();
+
+    view! {
+        <div class="dl-panel" data-os=id>
+            <div class="dl-main">
+                {button}
+                <p class="dl-meta">{shown_version}<span>{requirement(id)}</span></p>
+            </div>
+            <h3 class="dl-steps-title">{move_tr!("dl-steps-title")}</h3>
+            <ol class="dl-steps">
+                {steps(id).into_iter().map(|step| view! { <li>{step}</li> }).collect_view()}
+            </ol>
+            {help(id).map(|(title, answer)| view! {
+                <div class="dl-help">
+                    <strong>{title}</strong>
+                    <p>{answer}</p>
+                </div>
+            })}
+            <details class="dl-others">
+                <summary>
+                    {move_tr!("dl-others")}
+                    <Icon name="chevron-down" size=16 class="dl-chevron"/>
+                </summary>
+                <ul>
+                    {others}
+                    <li>
+                        <a class="dl-alt" href=ALL_RELEASES target="_blank" rel="noopener noreferrer">
+                            {move_tr!("dl-all-releases")}
+                        </a>
+                    </li>
+                </ul>
+            </details>
         </div>
     }
 }
@@ -578,50 +467,53 @@ mod download_tests {
         }
     }
 
-    #[test]
-    fn separates_winui_and_gpui_windows_installers() {
-        let assets = vec![
-            asset("Kopuz-WinUI_1.4.0_arm64-setup.exe"),
-            asset("Kopuz-WinUI_1.4.0_x64-setup.exe"),
-            asset("Kopuz_1.4.0_x64-setup.exe"),
-            asset("Kopuz_1.4.0_x64.msi"),
-        ];
-
-        let winui = match_assets(
-            &[AssetMatcher::WinWinUiX64, AssetMatcher::WinWinUiArm64],
-            &assets,
-        );
-        assert_eq!(winui.len(), 2);
-        // x64 must always come first, even when GitHub returns arm64 alphabetically first.
-        assert_eq!(winui[0].1.name, "Kopuz-WinUI_1.4.0_x64-setup.exe");
-        assert_eq!(winui[1].1.name, "Kopuz-WinUI_1.4.0_arm64-setup.exe");
-
-        let gpui = match_assets(
-            &[AssetMatcher::WinGpuiExe, AssetMatcher::WinGpuiMsi],
-            &assets,
-        );
-        assert_eq!(gpui.len(), 2);
-        assert_eq!(gpui[0].1.name, "Kopuz_1.4.0_x64-setup.exe");
-        assert_eq!(gpui[1].1.name, "Kopuz_1.4.0_x64.msi");
+    /// The v1.5.0 files in the order GitHub lists them, ARM packages first.
+    fn release() -> Vec<ReleaseAsset> {
+        [
+            "android-version.txt",
+            "kopuz-1.5.0-1.aarch64.rpm",
+            "kopuz-1.5.0-1.x86_64.rpm",
+            "kopuz-1.5.0-arm64-v8a.apk",
+            "kopuz-1.5.0-src.tar.gz",
+            "Kopuz-SwiftUI_1.5.0_aarch64.dmg",
+            "Kopuz-WinUI_1.5.0_arm64-setup.exe",
+            "Kopuz-WinUI_1.5.0_x64-setup.exe",
+            "kopuz_1.5.0-1_amd64.deb",
+            "kopuz_1.5.0-1_arm64.deb",
+            "Kopuz_1.5.0_aarch64.dmg",
+            "Kopuz_1.5.0_x64-setup.exe",
+            "Kopuz_1.5.0_x64.msi",
+            "Kopuz_1.5.0_x86_64.AppImage",
+        ]
+        .map(asset)
+        .to_vec()
     }
 
     #[test]
-    fn separates_macos_gpui_and_swiftui_nightly_dmgs() {
-        let stable = vec![asset("Kopuz_1.4.0_aarch64.dmg")];
-        let nightly = vec![
-            asset("Kopuz-Nightly_1.4.0-nightly.20261224_aarch64.dmg"),
-            asset("Kopuz-Nightly-SwiftUI_1.4.0-nightly.20261224_aarch64.dmg"),
-        ];
-
-        let gpui = match_assets(&[AssetMatcher::MacGpuiDmg], &stable);
-        assert_eq!(gpui.len(), 1);
-        assert_eq!(gpui[0].1.name, "Kopuz_1.4.0_aarch64.dmg");
-
-        let swiftui = match_assets(&[AssetMatcher::MacSwiftUiNightlyDmg], &nightly);
-        assert_eq!(swiftui.len(), 1);
-        assert_eq!(
-            swiftui[0].1.name,
-            "Kopuz-Nightly-SwiftUI_1.4.0-nightly.20261224_aarch64.dmg"
-        );
+    fn each_matcher_finds_its_own_file() {
+        let assets = release();
+        for (matcher, expected) in [
+            (AssetMatcher::LinuxAppImage, "Kopuz_1.5.0_x86_64.AppImage"),
+            (AssetMatcher::LinuxDebX64, "kopuz_1.5.0-1_amd64.deb"),
+            (AssetMatcher::LinuxDebArm64, "kopuz_1.5.0-1_arm64.deb"),
+            (AssetMatcher::LinuxRpmX64, "kopuz-1.5.0-1.x86_64.rpm"),
+            (AssetMatcher::LinuxRpmArm64, "kopuz-1.5.0-1.aarch64.rpm"),
+            (AssetMatcher::MacGpuiDmg, "Kopuz_1.5.0_aarch64.dmg"),
+            (
+                AssetMatcher::MacSwiftUiDmg,
+                "Kopuz-SwiftUI_1.5.0_aarch64.dmg",
+            ),
+            (AssetMatcher::WinWinUiX64, "Kopuz-WinUI_1.5.0_x64-setup.exe"),
+            (
+                AssetMatcher::WinWinUiArm64,
+                "Kopuz-WinUI_1.5.0_arm64-setup.exe",
+            ),
+            (AssetMatcher::WinGpuiExe, "Kopuz_1.5.0_x64-setup.exe"),
+            (AssetMatcher::WinGpuiMsi, "Kopuz_1.5.0_x64.msi"),
+            (AssetMatcher::AndroidApk, "kopuz-1.5.0-arm64-v8a.apk"),
+        ] {
+            let found = find_asset(matcher, &assets).map(|asset| asset.name.as_str());
+            assert_eq!(found, Some(expected), "{matcher:?}");
+        }
     }
 }
