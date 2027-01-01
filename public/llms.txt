@@ -8,13 +8,13 @@
 - **WinUI 3** (Windows x64 & ARM64) — native Windows 10/11 desktop app
 - **SwiftUI** (macOS Apple silicon, Nightly) — native macOS Liquid Glass preview
 - **Jetpack Compose** (Android ARM64, Android 12+ / API 31+) — Material 3 Expressive with Android Auto
-- **Qt Quick** (Linux & macOS, Coming Soon) — KDE Plasma / Wayland / Hyprland frontend
+- **Qt Quick** (Linux & macOS, Experimental) — KDE Plasma / Wayland / Hyprland frontend (`AppImage`, `DMG`, and `nix run github:Kopuz-org/kopuz#kopuz-qt`)
 - **kopuzctl** — command-line client and gRPC API
 
 ## Pages
 
 - [Features](https://kopuz.moe/features): sources, synced lyrics with romanization, AirPlay & Google Cast, smart crossfade, sleep timer, music videos, WASM plugins & Marketplace, encrypted Kopuz Account sync, themes, and 10-band equalizer
-- [Download](https://kopuz.moe/download): guided OS & frontend picker (GPUI, WinUI 3, SwiftUI Nightly, Qt Coming Soon, Android), plus Flatpak, AUR, Nix, Homebrew, and Google Play
+- [Download](https://kopuz.moe/download): guided OS & frontend picker (GPUI, WinUI 3, SwiftUI Experimental, Qt Experimental, Android), plus Flatpak, AUR, Nix, Homebrew, and Google Play
 - [Support](https://kopuz.moe/support): sponsors, donations, and community links
 
 ## Guides

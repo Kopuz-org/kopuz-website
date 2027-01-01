@@ -6,6 +6,8 @@ use crate::releases::{use_latest_release, ReleaseAsset};
 
 const RELEASES: &str = "https://github.com/Kopuz-org/kopuz/releases/latest";
 const ALL_RELEASES: &str = "https://github.com/Kopuz-org/kopuz/releases";
+const NIGHTLY_RELEASES: &str =
+    "https://github.com/Kopuz-org/kopuz/releases?q=nightly&expanded=true";
 const FLATHUB: &str = "https://flathub.org/apps/moe.kopuz.kopuz";
 const GOOGLE_PLAY: &str = "https://play.google.com/store/apps/details?id=moe.kopuz.kopuz";
 
@@ -15,12 +17,14 @@ const ORDER: [&str; 4] = ["linux", "macos", "windows", "android"];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AssetMatcher {
     LinuxAppImage,
+    LinuxQtAppImage,
     LinuxDebX64,
     LinuxDebArm64,
     LinuxRpmX64,
     LinuxRpmArm64,
     MacGpuiDmg,
     MacSwiftUiDmg,
+    MacQtDmg,
     WinWinUiX64,
     WinWinUiArm64,
     WinGpuiExe,
@@ -35,14 +39,17 @@ impl AssetMatcher {
             return false;
         }
         let arm = lower.contains("arm64") || lower.contains("aarch64");
+        let qt = lower.contains("-qt_") || lower.contains("-qt-");
         match self {
-            Self::LinuxAppImage => lower.ends_with(".appimage") && !arm,
+            Self::LinuxAppImage => lower.ends_with(".appimage") && !qt && !arm,
+            Self::LinuxQtAppImage => lower.ends_with(".appimage") && qt && !arm,
             Self::LinuxDebX64 => lower.ends_with(".deb") && !arm,
             Self::LinuxDebArm64 => lower.ends_with(".deb") && arm,
             Self::LinuxRpmX64 => lower.ends_with(".rpm") && !arm,
             Self::LinuxRpmArm64 => lower.ends_with(".rpm") && arm,
-            Self::MacGpuiDmg => lower.ends_with(".dmg") && !lower.contains("swiftui"),
+            Self::MacGpuiDmg => lower.ends_with(".dmg") && !lower.contains("swiftui") && !qt,
             Self::MacSwiftUiDmg => lower.ends_with(".dmg") && lower.contains("swiftui"),
+            Self::MacQtDmg => lower.ends_with(".dmg") && qt,
             Self::WinWinUiX64 => lower.ends_with(".exe") && lower.contains("winui") && !arm,
             Self::WinWinUiArm64 => lower.ends_with(".exe") && lower.contains("winui") && arm,
             Self::WinGpuiExe => lower.ends_with(".exe") && !lower.contains("winui"),
@@ -54,10 +61,12 @@ impl AssetMatcher {
     fn label(self) -> Signal<String> {
         match self {
             Self::LinuxAppImage => move_tr!("dl-file-appimage"),
+            Self::LinuxQtAppImage => move_tr!("dl-file-qt-linux"),
             Self::LinuxDebX64 | Self::LinuxDebArm64 => move_tr!("dl-file-deb"),
             Self::LinuxRpmX64 | Self::LinuxRpmArm64 => move_tr!("dl-file-rpm"),
             Self::MacGpuiDmg => move_tr!("dl-file-dmg"),
             Self::MacSwiftUiDmg => move_tr!("dl-file-swiftui"),
+            Self::MacQtDmg => move_tr!("dl-file-qt-macos"),
             Self::WinWinUiX64 => move_tr!("dl-file-exe"),
             Self::WinWinUiArm64 => move_tr!("dl-file-win-arm"),
             Self::WinGpuiExe => move_tr!("dl-file-win-classic"),
@@ -69,10 +78,17 @@ impl AssetMatcher {
     /// Processor note for formats published once per architecture.
     fn arch(self) -> Option<&'static str> {
         match self {
-            Self::LinuxAppImage | Self::LinuxDebX64 | Self::LinuxRpmX64 => Some("x86_64"),
+            Self::LinuxAppImage | Self::LinuxQtAppImage | Self::LinuxDebX64 | Self::LinuxRpmX64 => {
+                Some("x86_64")
+            }
             Self::LinuxDebArm64 | Self::LinuxRpmArm64 => Some("ARM64"),
             _ => None,
         }
+    }
+
+    /// Experimental builds published on nightly before their first stable release.
+    fn accepts_nightly(self) -> bool {
+        matches!(self, Self::LinuxQtAppImage | Self::MacQtDmg)
     }
 }
 
@@ -98,6 +114,7 @@ pub(crate) const PLATFORMS: &[Platform] = &[
         primary: Primary::Store(FLATHUB),
         others: &[
             AssetMatcher::LinuxAppImage,
+            AssetMatcher::LinuxQtAppImage,
             AssetMatcher::LinuxDebX64,
             AssetMatcher::LinuxDebArm64,
             AssetMatcher::LinuxRpmX64,
@@ -109,7 +126,7 @@ pub(crate) const PLATFORMS: &[Platform] = &[
         name_key: "platforms-macos",
         name: "macOS",
         primary: Primary::File(AssetMatcher::MacGpuiDmg),
-        others: &[AssetMatcher::MacSwiftUiDmg],
+        others: &[AssetMatcher::MacSwiftUiDmg, AssetMatcher::MacQtDmg],
     },
     Platform {
         id: "windows",
@@ -133,6 +150,20 @@ pub(crate) const PLATFORMS: &[Platform] = &[
 
 fn find_asset(matcher: AssetMatcher, assets: &[ReleaseAsset]) -> Option<&ReleaseAsset> {
     assets.iter().find(|asset| matcher.matches(&asset.name))
+}
+
+fn resolve_asset<'a>(
+    matcher: AssetMatcher,
+    assets: &'a [ReleaseAsset],
+    nightly_assets: &'a [ReleaseAsset],
+) -> Option<(&'a ReleaseAsset, bool)> {
+    if let Some(asset) = find_asset(matcher, assets) {
+        return Some((asset, false));
+    }
+    if matcher.accepts_nightly() {
+        return find_asset(matcher, nightly_assets).map(|asset| (asset, true));
+    }
+    None
 }
 
 fn requirement(id: &str) -> Signal<String> {
@@ -208,21 +239,37 @@ pub(crate) fn Installers(group: &'static str) -> impl IntoView {
 
     view! {
         <Transition fallback=move || view! {
-            <InstallerTabs group version=String::new() assets=Vec::new()/>
+            <InstallerTabs
+                group
+                version=String::new()
+                assets=Vec::new()
+                nightly_assets=Vec::new()
+            />
         }>
             {move || {
-                let (version, assets) = release
+                let (version, assets, nightly_assets) = release
                     .get()
-                    .map(|release| (release.version().to_string(), release.assets))
+                    .map(|release| {
+                        (
+                            release.version().to_string(),
+                            release.assets,
+                            release.nightly_assets,
+                        )
+                    })
                     .unwrap_or_default();
-                view! { <InstallerTabs group version assets/> }
+                view! { <InstallerTabs group version assets nightly_assets/> }
             }}
         </Transition>
     }
 }
 
 #[component]
-fn InstallerTabs(group: &'static str, version: String, assets: Vec<ReleaseAsset>) -> impl IntoView {
+fn InstallerTabs(
+    group: &'static str,
+    version: String,
+    assets: Vec<ReleaseAsset>,
+    nightly_assets: Vec<ReleaseAsset>,
+) -> impl IntoView {
     view! {
         <div class="dl-picker" data-os-picker>
             <div class="dl-tabs" role="radiogroup" aria-label=move_tr!("platforms-title")>
@@ -234,7 +281,12 @@ fn InstallerTabs(group: &'static str, version: String, assets: Vec<ReleaseAsset>
                 }).collect_view()}
             </div>
             {ORDER.into_iter().map(|id| view! {
-                <PlatformPanel entry=platform(id) version=version.clone() assets=assets.clone()/>
+                <PlatformPanel
+                    entry=platform(id)
+                    version=version.clone()
+                    assets=assets.clone()
+                    nightly_assets=nightly_assets.clone()
+                />
             }).collect_view()}
         </div>
     }
@@ -245,6 +297,7 @@ fn PlatformPanel(
     entry: &'static Platform,
     version: String,
     assets: Vec<ReleaseAsset>,
+    nightly_assets: Vec<ReleaseAsset>,
 ) -> impl IntoView {
     let id = entry.id;
     let button = match entry.primary {
@@ -278,14 +331,33 @@ fn PlatformPanel(
     let others = entry
         .others
         .iter()
-        .filter_map(|&matcher| find_asset(matcher, &assets).map(|asset| (matcher, asset)))
-        .map(|(matcher, asset)| {
+        .filter_map(|&matcher| {
+            if let Some((asset, is_nightly)) = resolve_asset(matcher, &assets, &nightly_assets) {
+                Some((
+                    matcher,
+                    asset.url.clone(),
+                    Some(asset.name.clone()),
+                    is_nightly,
+                ))
+            } else if matcher.accepts_nightly() {
+                Some((matcher, NIGHTLY_RELEASES.to_string(), None, true))
+            } else {
+                None
+            }
+        })
+        .map(|(matcher, href, title, is_nightly)| {
+            let note = match (matcher.arch(), is_nightly) {
+                (Some(arch), true) => Some(format!("{arch} · Nightly")),
+                (Some(arch), false) => Some(arch.to_string()),
+                (None, true) => Some("Nightly".to_string()),
+                (None, false) => None,
+            };
             view! {
                 <li>
-                    <a class="dl-alt" href=asset.url.clone() title=asset.name.clone()>
+                    <a class="dl-alt" href=href title=title>
                         {matcher.label()}
                     </a>
-                    {matcher.arch().map(|arch| view! { <span class="dl-arch">{arch}</span> })}
+                    {note.map(|note| view! { <span class="dl-arch">{note}</span> })}
                 </li>
             }
         })
@@ -381,6 +453,8 @@ pub(crate) fn Install() -> impl IntoView {
                     <div class="install-card">
                         <h3>{move_tr!("install-nix-title")}</h3>
                         <Snippet code="nix run github:Kopuz-org/kopuz"/>
+                        <p class="install-note">{move_tr!("install-nix-qt")}</p>
+                        <Snippet code="nix run github:Kopuz-org/kopuz#kopuz-qt"/>
                         <p class="install-note">{move_tr!("install-nix-note")}</p>
                     </div>
                     <div class="install-card">
@@ -475,6 +549,8 @@ mod download_tests {
             "kopuz-1.5.0-1.x86_64.rpm",
             "kopuz-1.5.0-arm64-v8a.apk",
             "kopuz-1.5.0-src.tar.gz",
+            "Kopuz-Qt_1.5.0_aarch64.dmg",
+            "Kopuz-Qt_1.5.0_x86_64.AppImage",
             "Kopuz-SwiftUI_1.5.0_aarch64.dmg",
             "Kopuz-WinUI_1.5.0_arm64-setup.exe",
             "Kopuz-WinUI_1.5.0_x64-setup.exe",
@@ -494,6 +570,10 @@ mod download_tests {
         let assets = release();
         for (matcher, expected) in [
             (AssetMatcher::LinuxAppImage, "Kopuz_1.5.0_x86_64.AppImage"),
+            (
+                AssetMatcher::LinuxQtAppImage,
+                "Kopuz-Qt_1.5.0_x86_64.AppImage",
+            ),
             (AssetMatcher::LinuxDebX64, "kopuz_1.5.0-1_amd64.deb"),
             (AssetMatcher::LinuxDebArm64, "kopuz_1.5.0-1_arm64.deb"),
             (AssetMatcher::LinuxRpmX64, "kopuz-1.5.0-1.x86_64.rpm"),
@@ -503,6 +583,7 @@ mod download_tests {
                 AssetMatcher::MacSwiftUiDmg,
                 "Kopuz-SwiftUI_1.5.0_aarch64.dmg",
             ),
+            (AssetMatcher::MacQtDmg, "Kopuz-Qt_1.5.0_aarch64.dmg"),
             (AssetMatcher::WinWinUiX64, "Kopuz-WinUI_1.5.0_x64-setup.exe"),
             (
                 AssetMatcher::WinWinUiArm64,
@@ -515,5 +596,39 @@ mod download_tests {
             let found = find_asset(matcher, &assets).map(|asset| asset.name.as_str());
             assert_eq!(found, Some(expected), "{matcher:?}");
         }
+    }
+
+    #[test]
+    fn qt_matchers_fall_back_to_nightly_when_absent_from_stable() {
+        let stable = [
+            "Kopuz_1.5.0_aarch64.dmg",
+            "Kopuz-SwiftUI_1.5.0_aarch64.dmg",
+            "Kopuz_1.5.0_x86_64.AppImage",
+        ]
+        .map(asset)
+        .to_vec();
+        let nightly = [
+            "Kopuz-Nightly-Qt_1.5.0-nightly.20270101.2_aarch64.dmg",
+            "Kopuz-Nightly-Qt_1.5.0-nightly.20270101.2_x86_64.AppImage",
+            "Kopuz-Nightly_1.5.0-nightly.20270101.2_x86_64.AppImage",
+        ]
+        .map(asset)
+        .to_vec();
+
+        let (linux_qt, is_nightly) =
+            resolve_asset(AssetMatcher::LinuxQtAppImage, &stable, &nightly).expect("linux qt");
+        assert!(is_nightly);
+        assert_eq!(
+            linux_qt.name,
+            "Kopuz-Nightly-Qt_1.5.0-nightly.20270101.2_x86_64.AppImage"
+        );
+
+        let (mac_qt, is_nightly) =
+            resolve_asset(AssetMatcher::MacQtDmg, &stable, &nightly).expect("macos qt");
+        assert!(is_nightly);
+        assert_eq!(
+            mac_qt.name,
+            "Kopuz-Nightly-Qt_1.5.0-nightly.20270101.2_aarch64.dmg"
+        );
     }
 }

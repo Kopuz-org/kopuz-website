@@ -132,7 +132,7 @@ const SHOWCASE: &[ViewShot] = &[
         width: 2000,
         height: 1256,
         tab_key: "showcase-tab-qt",
-        badge_key: Some("dl-badge-coming-soon"),
+        badge_key: Some("dl-badge-experimental"),
     },
 ];
 

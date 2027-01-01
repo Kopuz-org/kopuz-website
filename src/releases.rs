@@ -12,6 +12,10 @@ pub(crate) struct ReleaseNotes {
     pub(crate) body: String,
     #[serde(default)]
     pub(crate) assets: Vec<ReleaseAsset>,
+    #[serde(default)]
+    pub(crate) nightly_tag: String,
+    #[serde(default)]
+    pub(crate) nightly_assets: Vec<ReleaseAsset>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -28,6 +32,8 @@ impl ReleaseNotes {
             published_at: String::new(),
             body: "Could not load release notes.".into(),
             assets: Vec::new(),
+            nightly_tag: String::new(),
+            nightly_assets: Vec::new(),
         }
     }
 
@@ -44,6 +50,10 @@ struct GitHubRelease {
     name: Option<String>,
     published_at: Option<String>,
     body: Option<String>,
+    #[serde(default)]
+    prerelease: bool,
+    #[serde(default)]
+    draft: bool,
     #[serde(default)]
     assets: Vec<GitHubAsset>,
 }
@@ -101,6 +111,8 @@ fn into_release_notes(release: GitHubRelease) -> ReleaseNotes {
                 url: asset.browser_download_url,
             })
             .collect(),
+        nightly_tag: String::new(),
+        nightly_assets: Vec::new(),
     }
 }
 
@@ -126,7 +138,34 @@ pub(crate) async fn fetch_latest_release() -> ReleaseNotes {
             if let Ok(response) = response {
                 if let Ok(body) = response.text().await {
                     if let Ok(release) = serde_json::from_str::<GitHubRelease>(&body) {
-                        let release = into_release_notes(release);
+                        let mut release = into_release_notes(release);
+                        if let Ok(list_response) = client
+                            .get(
+                                "https://api.github.com/repos/Kopuz-org/kopuz/releases?per_page=10",
+                            )
+                            .header("Accept", "application/vnd.github+json")
+                            .send()
+                            .await
+                        {
+                            if let Ok(list_body) = list_response.text().await {
+                                if let Ok(releases) =
+                                    serde_json::from_str::<Vec<GitHubRelease>>(&list_body)
+                                {
+                                    if let Some(nightly) = releases.into_iter().find(|entry| {
+                                        !entry.draft
+                                            && entry.prerelease
+                                            && entry
+                                                .tag_name
+                                                .to_ascii_lowercase()
+                                                .contains("nightly")
+                                    }) {
+                                        let nightly = into_release_notes(nightly);
+                                        release.nightly_tag = nightly.tag_name;
+                                        release.nightly_assets = nightly.assets;
+                                    }
+                                }
+                            }
+                        }
                         cache::put(&release);
                         return release;
                     }
